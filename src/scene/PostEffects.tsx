@@ -1,0 +1,47 @@
+import React from 'react';
+import {
+  Bloom,
+  EffectComposer,
+  SSAO,
+  ToneMapping,
+  Vignette,
+} from '@react-three/postprocessing';
+import { BlendFunction, ToneMappingMode } from 'postprocessing';
+import { useMotorStore } from '../store/useMotorStore';
+
+/**
+ * Restrained studio post-processing pipeline adapting vignette & bloom between Dark and Light themes.
+ */
+export const PostEffects: React.FC = () => {
+  const isLight = useMotorStore((s) => s.theme === 'light');
+
+  return (
+    <EffectComposer enableNormalPass multisampling={0}>
+      <SSAO
+        blendFunction={BlendFunction.MULTIPLY}
+        samples={14}
+        rings={4}
+        worldDistanceThreshold={0.75}
+        worldDistanceFalloff={0.35}
+        worldProximityThreshold={0.35}
+        worldProximityFalloff={0.15}
+        radius={0.11}
+        intensity={isLight ? 8 : 12}
+        bias={0.02}
+        luminanceInfluence={0.65}
+      />
+      <Bloom
+        mipmapBlur
+        luminanceThreshold={isLight ? 1.15 : 1.05}
+        luminanceSmoothing={0.25}
+        intensity={isLight ? 0.25 : 0.45}
+      />
+      <Vignette
+        eskil={false}
+        offset={0.25}
+        darkness={isLight ? 0.16 : 0.5}
+      />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
+  );
+};
