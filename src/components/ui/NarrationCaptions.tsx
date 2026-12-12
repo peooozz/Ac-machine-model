@@ -68,7 +68,7 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
           transition={{ duration: 0.25 }}
           className="pointer-events-none fixed inset-x-0 bottom-[108px] z-20 flex justify-center px-3 sm:bottom-[84px]"
         >
-          <div className="glass-panel pointer-events-auto w-full max-w-2xl rounded-2xl p-3.5 sm:p-4">
+          <div className="glass-panel pointer-events-auto w-full max-w-2xl rounded-2xl p-3 sm:p-4">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span
@@ -172,7 +172,7 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-500 dark:text-zinc-400 sm:text-[13px]">
+            <p className="custom-scroll max-h-[84px] overflow-y-auto text-xs leading-relaxed text-slate-500 dark:text-zinc-400 sm:max-h-none sm:text-[13px]">
               {words.map((token) => {
                 const isCurrent = token.index === activeWordIndex;
                 const isSpoken =
@@ -180,13 +180,12 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 return (
                   <span
                     key={token.index}
-                    className={`transition-colors duration-100 ${
-                      isCurrent
-                        ? 'rounded bg-[#9f6729]/20 px-1 font-medium text-slate-950 dark:bg-[#d9ab73]/25 dark:text-[#f9e5c8]'
-                        : isSpoken
-                          ? 'text-slate-900 dark:text-zinc-100'
-                          : 'text-slate-500 dark:text-zinc-400'
-                    }`}
+                    className={`transition-colors duration-100 ${isCurrent
+                      ? 'rounded bg-[#9f6729]/20 px-1 font-medium text-slate-950 dark:bg-[#d9ab73]/25 dark:text-[#f9e5c8]'
+                      : isSpoken
+                        ? 'text-slate-900 dark:text-zinc-100'
+                        : 'text-slate-500 dark:text-zinc-400'
+                      }`}
                   >
                     {token.word}{' '}
                   </span>

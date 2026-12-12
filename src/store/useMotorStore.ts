@@ -5,6 +5,8 @@ import { getMachineParts, MachineType } from '../data/machineRegistry';
 export type MotorMode = 'ASSEMBLED' | 'EXPLODED' | 'WORKING';
 export type ThemeMode = 'dark' | 'light';
 export type AppPage = 'home' | 'viewer';
+export type CameraFacing = 'user' | 'environment';
+export type HandGestureType = 'NONE' | 'OPEN_PALM' | 'CLOSED_FIST' | 'POINT_INDEX';
 
 interface MotorState {
   // Navigation & Global Preferences
@@ -45,6 +47,12 @@ interface MotorState {
   dcLoadAmps: number; // 5..65 A
   dcPolarityReversed: boolean;
   showBrushSparks: boolean;
+
+  // Hand Tracking Camera Mode
+  handTrackingEnabled: boolean;
+  cameraFacing: CameraFacing;
+  handGesture: HandGestureType;
+  handStatusMessage: string | null;
 
   // Narration Preferences
   narrationMuted: boolean;
@@ -93,6 +101,11 @@ interface MotorState {
   toggleDcPolarityReversed: () => void;
   setShowBrushSparks: (show: boolean) => void;
 
+  setHandTrackingEnabled: (enabled: boolean) => void;
+  setCameraFacing: (facing: CameraFacing) => void;
+  setHandGesture: (gesture: HandGestureType) => void;
+  setHandStatusMessage: (msg: string | null) => void;
+
   setNarrationMuted: (muted: boolean) => void;
   setNarrationRate: (rate: number) => void;
   setSelectedVoiceURI: (uri: string | null) => void;
@@ -134,6 +147,11 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   dcPolarityReversed: false,
   showBrushSparks: true,
 
+  handTrackingEnabled: false,
+  cameraFacing: 'user',
+  handGesture: 'NONE',
+  handStatusMessage: null,
+
   narrationMuted: false,
   narrationRate: 1.0,
   selectedVoiceURI: null,
@@ -163,6 +181,8 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   goHome: () =>
     set({
       page: 'home',
+      handTrackingEnabled: false,
+      handGesture: 'NONE',
       selectedPartId: null,
       hoveredPartId: null,
       tourActive: false,
@@ -333,6 +353,16 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   toggleDcPolarityReversed: () =>
     set((s) => ({ dcPolarityReversed: !s.dcPolarityReversed })),
   setShowBrushSparks: (showBrushSparks) => set({ showBrushSparks }),
+
+  setHandTrackingEnabled: (handTrackingEnabled) =>
+    set({
+      handTrackingEnabled,
+      handGesture: handTrackingEnabled ? 'NONE' : 'NONE',
+      handStatusMessage: null,
+    }),
+  setCameraFacing: (cameraFacing) => set({ cameraFacing }),
+  setHandGesture: (handGesture) => set({ handGesture }),
+  setHandStatusMessage: (handStatusMessage) => set({ handStatusMessage }),
 
   setNarrationMuted: (narrationMuted) => set({ narrationMuted }),
   setNarrationRate: (narrationRate) => set({ narrationRate }),

@@ -12,9 +12,13 @@ A cinematic, procedural Three.js + React 18 interactive 3D studio for exploring 
 - **Working Mode:** Stationary 4-pole field flux, commutated armature coil current reversal across brush neutral planes, live $E_b = V_a - I_a R_a$ & speed oscilloscope, $V_a$ / $I_f$ (field weakening) / $I_a$ sliders, and **Armature Polarity Reversal**.
 
 ### Platform Features
-- **Home Showcase + Bilingual (`EN | हिं`) Experience:** All specs, UI labels, captions, and voice narrations support both English and Hindi (Devanagari).
+- **Home Showcase + Bilingual (`EN | हिं`) Experience:** Concise engineering specs, "How It Works" breakdown per part, captions, and voice narrations in both English and Hindi (Devanagari).
+- **Privacy-Safe Hand-Tracking Pointer Mode:** Toggle **Hand Cam** (`Front` or `Rear` camera) using MediaPipe Hand Landmarker—video stays completely hidden (no face or body shown), rendering only a subtle hand cursor:
+  - **Open Palm (`🖐️`)** → Smooth Exploded Disassembly
+  - **Closed Fist (`✊`)** → Reassemble Motor
+  - **Index Finger (`☝️`)** → Move 3D pointer & pinch or dwell-hold on any component to inspect its details
 - **Voice Narration:** Hybrid ElevenLabs (`eleven_flash_v2_5` multilingual with exact character timestamps) + Web Speech API fallback (`en-IN` and `hi-IN`).
-- **Dark & Transparent Light Glass Themes:** Obsidian Titanium Studio & Daylight Frosted Glass.
+- **Dark & Light Frosted Glass Themes:** Obsidian Titanium Studio & Bright White Cyclorama Glass, fully responsive across Desktop and Mobile.
 
 ## Local Development
 ```bash

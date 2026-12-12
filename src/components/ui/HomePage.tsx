@@ -21,7 +21,7 @@ export const HomePage: React.FC = () => {
           className={`absolute inset-0 transition-colors duration-500 ${
             theme === 'dark'
               ? 'bg-[radial-gradient(circle_at_50%_20%,rgba(217,171,115,0.11)_0%,rgba(12,13,18,0.95)_55%,#07080b_100%)]'
-              : 'bg-[radial-gradient(circle_at_50%_20%,rgba(217,171,115,0.18)_0%,#ebeef4_55%,#dce2ec_100%)]'
+              : 'bg-[radial-gradient(circle_at_50%_20%,rgba(217,171,115,0.10)_0%,#f8fafc_50%,#e6ebf2_100%)]'
           }`}
         />
       </div>

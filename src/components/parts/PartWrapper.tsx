@@ -242,6 +242,7 @@ export const PartWrapper: React.FC<PartWrapperProps> = ({
   return (
     <group
       ref={outerGroupRef}
+      userData={{ motorPartId: part.id }}
       position={part.assembledPos}
       onPointerOver={handlePointerOver}
       onPointerOut={handlePointerOut}

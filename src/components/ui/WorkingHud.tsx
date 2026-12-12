@@ -163,7 +163,7 @@ export const WorkingHud: React.FC = () => {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="glass-panel fixed left-3 top-[82px] z-20 w-[calc(100vw-1.5rem)] max-w-[318px] rounded-2xl p-3.5 sm:left-6 sm:top-28"
+          className="glass-panel fixed bottom-[106px] left-3 z-20 max-h-[34vh] w-[calc(100vw-1.5rem)] max-w-[318px] overflow-y-auto rounded-2xl p-3 sm:bottom-auto sm:left-6 sm:top-28 sm:max-h-[70vh]"
         >
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2">

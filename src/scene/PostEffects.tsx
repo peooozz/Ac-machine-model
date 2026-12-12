@@ -10,7 +10,8 @@ import { BlendFunction, ToneMappingMode } from 'postprocessing';
 import { useMotorStore } from '../store/useMotorStore';
 
 /**
- * Restrained studio post-processing pipeline adapting vignette & bloom between Dark and Light themes.
+ * Restrained studio post-processing pipeline tailored per theme so
+ * light studio cyclorama stays spotless white without gray AO blotches or dark edges.
  */
 export const PostEffects: React.FC = () => {
   const isLight = useMotorStore((s) => s.theme === 'light');
@@ -25,21 +26,21 @@ export const PostEffects: React.FC = () => {
         worldDistanceFalloff={0.35}
         worldProximityThreshold={0.35}
         worldProximityFalloff={0.15}
-        radius={0.11}
-        intensity={isLight ? 8 : 12}
+        radius={isLight ? 0.08 : 0.11}
+        intensity={isLight ? 3.5 : 12}
         bias={0.02}
-        luminanceInfluence={0.65}
+        luminanceInfluence={isLight ? 0.85 : 0.65}
       />
       <Bloom
         mipmapBlur
-        luminanceThreshold={isLight ? 1.15 : 1.05}
+        luminanceThreshold={isLight ? 1.4 : 1.05}
         luminanceSmoothing={0.25}
-        intensity={isLight ? 0.25 : 0.45}
+        intensity={isLight ? 0.18 : 0.45}
       />
       <Vignette
         eskil={false}
-        offset={0.25}
-        darkness={isLight ? 0.16 : 0.5}
+        offset={0.28}
+        darkness={isLight ? 0.04 : 0.48}
       />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>

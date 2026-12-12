@@ -7,6 +7,7 @@ import { MotorAssembly } from '../components/MotorAssembly';
 import { useMotorStore } from '../store/useMotorStore';
 import { CameraRig } from './CameraRig';
 import { CutawayController } from './CutawayController';
+import { HandRaycaster } from './HandRaycaster';
 import { IntroAssembly } from './IntroAssembly';
 import { PostEffects } from './PostEffects';
 import { StudioFloor } from './StudioFloor';
@@ -22,12 +23,13 @@ export const MotorScene: React.FC = () => {
   const cutaway = useMotorStore((s) => s.cutaway);
   const cutawayDepth = useMotorStore((s) => s.cutawayDepth);
   const introComplete = useMotorStore((s) => s.introComplete);
+  const handTrackingEnabled = useMotorStore((s) => s.handTrackingEnabled);
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const hoveredPartId = useMotorStore((s) => s.hoveredPartId);
   const selectPart = useMotorStore((s) => s.selectPart);
 
   const isLight = theme === 'light';
-  const bgColor = isLight ? '#e9edf3' : '#090a0d';
+  const bgColor = isLight ? '#f4f6f9' : '#090a0d';
 
   useEffect(() => {
     setRecentActivity(true);
@@ -53,6 +55,7 @@ export const MotorScene: React.FC = () => {
   const frameloop: 'always' | 'demand' =
     !introComplete ||
     recentActivity ||
+    handTrackingEnabled ||
     mode === 'WORKING' ||
     selectedPartId !== null ||
     hoveredPartId !== null
@@ -60,7 +63,7 @@ export const MotorScene: React.FC = () => {
       : 'demand';
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full touch-none">
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -82,20 +85,20 @@ export const MotorScene: React.FC = () => {
         }}
       >
         <color attach="background" args={[bgColor]} />
-        <fog attach="fog" args={[bgColor, isLight ? 24 : 18, isLight ? 52 : 42]} />
+        <fog attach="fog" args={[bgColor, isLight ? 32 : 18, isLight ? 68 : 42]} />
 
         {/* Architectural automotive-grade neutral & warm studio softboxes */}
         <Environment
           key={theme}
           resolution={256}
           frames={1}
-          environmentIntensity={isLight ? 1.25 : 1.15}
+          environmentIntensity={isLight ? 1.15 : 1.15}
         >
           <color attach="background" args={[bgColor]} />
           <Lightformer
             form="rect"
-            intensity={isLight ? 2.6 : 3.4}
-            color="#faf9f6"
+            intensity={isLight ? 2.4 : 3.4}
+            color="#ffffff"
             position={[0, 8, 1]}
             rotation={[Math.PI / 2, 0, 0]}
             scale={[14, 6, 1]}
@@ -103,38 +106,38 @@ export const MotorScene: React.FC = () => {
           <Lightformer
             form="rect"
             intensity={isLight ? 2.2 : 2.9}
-            color="#f1f5f9"
+            color="#f8fafc"
             position={[7, 3, 6]}
             rotation={[0, -Math.PI / 4, 0]}
             scale={[5, 8, 1]}
           />
           <Lightformer
             form="rect"
-            intensity={isLight ? 1.8 : 2.3}
-            color="#e8c89e"
+            intensity={isLight ? 1.6 : 2.3}
+            color={isLight ? '#f1f5f9' : '#e8c89e'}
             position={[-8, 2.5, -2]}
             rotation={[0, Math.PI / 2, 0]}
             scale={[10, 4, 1]}
           />
           <Lightformer
             form="rect"
-            intensity={isLight ? 1.6 : 1.6}
-            color="#d8e0eb"
+            intensity={isLight ? 1.5 : 1.6}
+            color="#e2e8f0"
             position={[3, 1, -8]}
             rotation={[0, 0, 0]}
             scale={[8, 3, 1]}
           />
           <Lightformer
             form="circle"
-            intensity={isLight ? 1.8 : 0.9}
-            color={isLight ? '#cbd5e1' : '#22252e'}
+            intensity={isLight ? 2.2 : 0.9}
+            color={isLight ? '#f8fafc' : '#22252e'}
             position={[0, -6, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
             scale={[16, 16, 1]}
           />
         </Environment>
 
-        <ambientLight intensity={isLight ? 0.65 : 0.38} color="#f5f4f0" />
+        <ambientLight intensity={isLight ? 0.85 : 0.38} color="#ffffff" />
 
         {/* Primary Overhead Warm-White Studio Key Light */}
         <directionalLight
@@ -167,6 +170,7 @@ export const MotorScene: React.FC = () => {
         />
 
         <CutawayController />
+        <HandRaycaster />
         <CameraRig />
         <IntroAssembly key={machineType} />
         {machineType === 'dc' ? (

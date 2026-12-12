@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ComponentInspector } from './components/ui/ComponentInspector';
+import { HandTrackingOverlay } from './components/ui/HandTrackingOverlay';
 import { HomePage } from './components/ui/HomePage';
 import { LoadingOverlay } from './components/ui/LoadingOverlay';
 import { NarrationCaptions } from './components/ui/NarrationCaptions';
@@ -56,6 +57,7 @@ export const App: React.FC = () => {
 
       {/* Initial progress & intro assembly sequence */}
       <LoadingOverlay />
+      <HandTrackingOverlay />
     </main>
   );
 };

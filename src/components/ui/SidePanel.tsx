@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers, X } from 'lucide-react';
 import { UI_TEXT } from '../../data/i18n';
-import { getMachineParts, getPartById } from '../../data/machineRegistry';
+import { getMachineParts } from '../../data/machineRegistry';
 import { getLocalizedPart } from '../../data/parts';
 import { useMotorStore } from '../../store/useMotorStore';
 
@@ -12,17 +12,16 @@ export const SidePanel: React.FC = () => {
 
   const machineType = useMotorStore((s) => s.machineType);
   const language = useMotorStore((s) => s.language);
+  const theme = useMotorStore((s) => s.theme);
+  const mode = useMotorStore((s) => s.mode);
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const hoveredPartId = useMotorStore((s) => s.hoveredPartId);
   const selectPart = useMotorStore((s) => s.selectPart);
   const setHoveredPart = useMotorStore((s) => s.setHoveredPart);
 
   const t = UI_TEXT[language];
+  const isLight = theme === 'light';
   const parts = getMachineParts(machineType);
-  const selectedPart = getPartById(selectedPartId);
-  const selectedLocalized = selectedPart
-    ? getLocalizedPart(selectedPart, language)
-    : null;
 
   const renderList = () => (
     <div className="custom-scroll max-h-[42vh] space-y-1 overflow-y-auto pr-1 md:max-h-[54vh]">
@@ -37,20 +36,23 @@ export const SidePanel: React.FC = () => {
             onClick={() => selectPart(isSelected ? null : part.id)}
             onMouseEnter={() => setHoveredPart(part.id)}
             onMouseLeave={() => setHoveredPart(null)}
-            className={`flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all ${
-              isSelected
-                ? 'border-[#9f6729]/60 bg-[#9f6729]/12 text-slate-950 dark:border-[#d9ab73]/60 dark:bg-[#d9ab73]/12 dark:text-white'
-                : isHovered
-                  ? 'border-black/15 bg-black/[0.05] text-slate-950 dark:border-white/15 dark:bg-white/[0.06] dark:text-white'
-                  : 'border-transparent bg-black/[0.02] text-slate-700 hover:bg-black/[0.05] dark:bg-white/[0.02] dark:text-zinc-300 dark:hover:bg-white/[0.05]'
-            }`}
+            className={`flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-all ${isSelected
+              ? 'border-[#9f6729]/60 bg-[#9f6729]/12 text-slate-950 dark:border-[#d9ab73]/60 dark:bg-[#d9ab73]/12 dark:text-white'
+              : isHovered
+                ? 'border-black/15 bg-black/[0.05] text-slate-950 dark:border-white/15 dark:bg-white/[0.06] dark:text-white'
+                : 'border-transparent bg-black/[0.02] text-slate-700 hover:bg-black/[0.05] dark:bg-white/[0.02] dark:text-zinc-300 dark:hover:bg-white/[0.05]'
+              }`}
           >
             <span
               className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-[10px] font-semibold"
               style={{
-                backgroundColor: `${part.highlightColor}24`,
-                color: part.highlightColor,
-                border: `1px solid ${part.highlightColor}55`,
+                backgroundColor: isLight
+                  ? 'rgba(146, 88, 29, 0.14)'
+                  : `${part.highlightColor}24`,
+                color: isLight ? '#7c4d1b' : part.highlightColor,
+                border: isLight
+                  ? '1px solid rgba(146, 88, 29, 0.32)'
+                  : `1px solid ${part.highlightColor}55`,
               }}
             >
               {part.order}
@@ -103,23 +105,27 @@ export const SidePanel: React.FC = () => {
         </AnimatePresence>
       </aside>
 
-      <div className="pointer-events-auto fixed bottom-[106px] right-3 z-20 md:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          className="glass-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-[#f4d7b0]"
+      {!selectedPartId && (
+        <div
+          className={`pointer-events-auto fixed right-3 z-20 md:hidden ${
+            mode === 'WORKING' ? 'top-[100px]' : 'bottom-[106px]'
+          }`}
         >
-          <Layers className="h-3.5 w-3.5 text-[#9f6729] dark:text-[#d9ab73]" />
-          <span>
-            {selectedLocalized ? selectedLocalized.name : `${t.parts} (${parts.length})`}
-          </span>
-          {mobileOpen ? (
-            <ChevronDown className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" />
-          )}
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            className="glass-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-[#f4d7b0]"
+          >
+            <Layers className="h-3.5 w-3.5 text-[#9f6729] dark:text-[#d9ab73]" />
+            <span>{`${t.parts} (${parts.length})`}</span>
+            {mobileOpen ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronUp className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+      )}
 
       <AnimatePresence>
         {mobileOpen && (

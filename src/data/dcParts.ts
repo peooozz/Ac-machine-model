@@ -15,9 +15,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Rolled Low-Carbon Steel (IEC 160)',
     materialHi: 'रोल्ड लो-कार्बन स्टील (IEC 160)',
     role: 'Outer cylindrical frame that protects internals and conducts steady DC pole flux.',
-    roleHi: 'मजबूत स्टील का बाहरी खोल जो यांत्रिक सुरक्षा के साथ मुख्य चुंबकीय फ्लक्स का रास्ता पूरा करता है।',
-    intuition: 'Unlike an AC frame, a DC yoke carries steady flux directly—so solid rolled steel works cleanly.',
-    intuitionHi: 'AC फ्रेम के विपरीत, DC योक में स्थिर फ्लक्स बहता है, इसलिए यह ठोस लो-कार्बन स्टील का बनाया जाता है।',
+    roleHi: 'मजबूत स्टील फ्रेम जो सुरक्षा के साथ मुख्य चुंबकीय फ्लक्स का रास्ता पूरा करता है।',
+    working: 'Provides the mechanical enclosure and carries steady DC magnetic return flux between adjacent North and South field poles.',
+    workingHi: 'बाहरी सुरक्षा के साथ नॉर्थ और साउथ फील्ड पोल के बीच स्थिर डीसी चुंबकीय फ्लक्स का मार्ग पूरा करता है।',
+    intuition: 'Carries steady DC flux, so solid rolled steel works without laminations.',
+    intuitionHi: 'इसमें स्थिर DC फ्लक्स बहता है, इसलिए लैमिनेशन की आवश्यकता नहीं होती।',
     narration:
       'In a DC motor, the outer frame is more than just a protective shell—it is an active magnetic return yoke. Because the main field poles produce steady direct-current flux rather than alternating flux, no laminations are needed in the outer barrel. Rolled low-carbon steel carries the magnetic lines smoothly from North poles around to South poles while anchoring the feet and end shields.',
     narrationHi:
@@ -53,9 +55,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Laminated Steel Cores + Pole Shoes',
     materialHi: 'लैमिनेटेड स्टील कोर + पोल शूज़',
     role: 'Four projecting N-S-N-S main pole shoes plus four neutral-axis interpoles.',
-    roleHi: 'चार उभरे हुए मुख्य फील्ड पोल और उनके बीच लगे चार कम्यूटेटिंग इंटरपोल।',
-    intuition: 'Curved pole shoes spread flux evenly across the armature while narrow interpoles stop brush sparking.',
-    intuitionHi: 'चौड़े पोल शूज़ फ्लक्स को बराबर फैलाते हैं और बीच के पतले इंटरपोल ब्रश पर चिंगारी रोकते हैं।',
+    roleHi: 'चार मुख्य फील्ड पोल और उनके बीच लगे चार कम्यूटेटिंग इंटरपोल।',
+    working: 'Main shoes spread radial flux uniformly onto the armature while neutral-axis interpoles cancel cross-flux to stop brush sparking.',
+    workingHi: 'मुख्य शूज़ फ्लक्स को बराबर फैलाते हैं और बीच के इंटरपोल आर्मेचर रिएक्शन काटकर ब्रश स्पार्किंग रोकते हैं।',
+    intuition: 'Wide shoes guide flux; thin interpoles keep brushes spark-free under load.',
+    intuitionHi: 'चौड़े पोल फ्लक्स फैलाते हैं और पतले इंटरपोल ब्रश की चिंगारी रोकते हैं।',
     narration:
       'Bolted around the inside of the yoke are four projecting main poles whose curved shoes hug the armature air gap to spread magnetic flux evenly. Sitting squarely between them on the neutral axis are four narrower interpoles, also called commutating poles. Their job is to cancel armature reaction distortion right where coils reverse current, keeping the brushes completely spark-free under heavy load.',
     narrationHi:
@@ -91,9 +95,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Enamelled Copper Coils (Class F)',
     materialHi: 'इनेमल्ड कॉपर कॉइल (क्लास F)',
     role: 'Shunt field coils magnetizing the main poles plus heavy series interpole coils.',
-    roleHi: 'मुख्य पोलों को चुंबकित करने वाली शंट कॉइल और इंटरपोल पर लिपटी मोटी कॉपर वाइंडिंग।',
-    intuition: 'Lowering shunt field current weakens the magnet and actually speeds a DC motor up.',
-    intuitionHi: 'फील्ड कॉइल में करंट कम करने से चुंबकीय फ्लक्स घटता है और डीसी मोटर की रफ्तार बढ़ जाती है।',
+    roleHi: 'मुख्य पोलों को चुंबकित करने वाली शंट कॉइल और इंटरपोल कॉपर कॉइल।',
+    working: 'Shunt coils carry steady excitation current If to set main flux Φ; series interpole coils carry full load current Ia.',
+    workingHi: 'शंट कॉइल स्थिर करंट If से मुख्य फ्लक्स बनाती हैं, जबकि इंटरपोल कॉइल में पूरा आर्मेचर करंट Ia बहता है।',
+    intuition: 'Lowering field current If weakens flux and speeds the DC motor up.',
+    intuitionHi: 'फील्ड करंट कम करने से फ्लक्स घटता है और मोटर की स्पीड बढ़ती है।',
     narration:
       'Wrapped neatly around the four main pole cores are multi-turn shunt field coils that generate a rock-steady North-South-North-South magnetic pattern. Meanwhile, the four interpoles carry fewer turns of heavy copper strap wired in series with the armature so their counter-flux scales automatically with load current. Notice how cleanly stationary DC excitation separates field strength control from armature torque.',
     narrationHi:
@@ -129,9 +135,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: '0.5 mm Silicon-Steel Drum (24 Slots)',
     materialHi: '0.5 mm सिलिकॉन-स्टील ड्रम (24 स्लॉट)',
     role: 'Slotted cylindrical rotor drum whose magnetic iron rotates through stationary field poles.',
-    roleHi: '24 स्लॉट वाला लैमिनेटेड बेलनाकार रोटर कोर जो स्थिर फील्ड पोल के बीच घूमता है।',
-    intuition: 'Even on a DC motor, the rotating armature iron sees reversing flux—so it must be laminated.',
-    intuitionHi: 'डीसी मोटर में भी घूमते समय आर्मेचर कोर बार-बार N और S पोल के नीचे से गुज़रता है, इसलिए इसे लैमिनेट किया जाता है।',
+    roleHi: '24 स्लॉट वाला लैमिनेटेड रोटर कोर जो स्थिर फील्ड पोल के बीच घूमता है।',
+    working: 'Channels main pole flux through its 24 teeth while 0.5 mm laminations suppress eddy currents as teeth sweep past N and S poles.',
+    workingHi: '24 दांतों से चुंबकीय फ्लक्स गुज़ारता है; N व S पोल के बीच घूमते समय 0.5 mm पत्तियां एडी-करंट रोकती हैं।',
+    intuition: 'Spinning through stationary N/S poles alternates core flux, requiring laminations.',
+    intuitionHi: 'N और S पोल के नीचे घूमने से कोर फ्लक्स बदलता है, इसलिए इसे लैमिनेट करते हैं।',
     narration:
       'Wait—why does a DC machine need laminated steel inside its rotor? Because as the cylindrical armature spins past alternating North and South field poles, every iron tooth experiences rapid magnetic reversals, just like AC! Forty-six thin insulated silicon-steel discs form twenty-four clean drum slots that block eddy-current heating while carrying torque straight to the shaft.',
     narrationHi:
@@ -167,9 +175,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Enamelled Copper + Nomex Slot Liners',
     materialHi: 'इनेमल्ड कॉपर + नोमेक्स स्लॉट लाइनर',
     role: 'Rotating copper coils carrying external supply current to produce continuous Lorentz torque.',
-    roleHi: 'घूमती कॉपर कॉइल जिनमें बहने वाला करंट मुख्य फील्ड से क्रिया करके लगातार टॉर्क बनाता है।',
-    intuition: 'Inside these spinning copper coils, current actually alternates as AC every quarter turn!',
-    intuitionHi: 'इन घूमती कॉपर कॉइल्स के भीतर करंट असल में हर चौथाई चक्कर में अपनी दिशा (AC की तरह) बदलता है!',
+    roleHi: 'घूमती कॉपर कॉइल जिनमें करंट बहने से लगातार टॉर्क उत्पन्न होता है।',
+    working: 'Receives commutated DC current; conductors under N and S poles carry opposite currents so Lorentz forces add into continuous torque.',
+    workingHi: 'कम्यूटेटर से करंट लेकर चुंबकीय क्षेत्र में F = B·I·L बल से लगातार एक ही दिशा में घुमावदार टॉर्क बनाती हैं।',
+    intuition: 'Inside these rotating coils, current actually alternates as AC every pole pass!',
+    intuitionHi: 'घूमती कॉइल्स के भीतर करंट हर पोल बदलने पर AC की तरह दिशा पलटता है!',
     narration:
       'Seated inside the twenty-four armature slots are lap-wound copper coils anchored with Nomex slot liners and connected back to the commutator risers. Under a North pole, current flows forward through these conductors; the moment they rotate under a South pole, the commutator flips their current backward. That synchronized reversal ensures every coil under every pole always pushes in the same rotational direction.',
     narrationHi:
@@ -205,9 +215,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Hard-Drawn Silver-Copper & Mica',
     materialHi: 'हार्ड-ड्रॉन कॉपर बार और माइका',
     role: '24-segment rotary switch that reverses armature coil current as conductors cross pole boundaries.',
-    roleHi: '24 तांबे के खंडों वाला रोटरी स्विच जो पोल बदलने पर कॉइल में करंट की दिशा पलटता है।',
-    intuition: 'Acts like a clever mechanical inverter mounted right on the spinning shaft.',
-    intuitionHi: 'यह सीधे शाफ्ट पर लगा एक यांत्रिक स्विच है जो बाहरी डीसी करंट को घूमती कॉइल के हिसाब से पलटता रहता है।',
+    roleHi: '24 तांबे के खंडों वाला रोटरी स्विच जो पोल बदलने पर कॉइल में करंट पलटता है।',
+    working: 'Rotates locked to the shaft, switching coil polarity via stationary brushes exactly as each coil crosses the neutral axis.',
+    workingHi: 'शाफ्ट के साथ घूमते हुए ठीक न्यूट्रल अक्ष पर हर कॉइल की करंट दिशा पलटकर निरंतर टॉर्क बनाए रखता है।',
+    intuition: 'A shaft-mounted mechanical inverter converting DC input into alternating coil current.',
+    intuitionHi: 'शाफ्ट पर लगा मैकेनिकल इन्वर्टर जो DC को घूमती कॉइल के लिए पलटता रहता है।',
     narration:
       'Behold the mechanical heart of every brushed DC motor: twenty-four hard-drawn copper commutator bars separated by thin mica insulation sheets and bonded onto a phenolic hub. Each bar has a raised copper riser soldered directly to its armature coil leads. As the shaft rotates, the commutator mechanically switches which coils receive positive or negative current, converting steady DC input into alternating armature coil currents.',
     narrationHi:
@@ -243,9 +255,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Electro-Graphite, Brass & Phosphor Bronze',
     materialHi: 'इलेक्ट्रो-ग्रेफाइट, पीतल और स्प्रिंग ब्रॉन्ज़',
     role: 'Stationary spring-loaded carbon blocks feeding DC current onto the spinning commutator.',
-    roleHi: 'स्थिर स्प्रिंग-युक्त कार्बन ब्लॉक जो घूमते हुए कम्यूटेटर तक डीसी करंट पहुंचाते हैं।',
-    intuition: 'Self-lubricating graphite rides gently on copper so electricity jumps onto a spinning shaft.',
-    intuitionHi: 'चिकना ग्रेफाइट कार्बन तांबे पर बिना खरोंच डाले फिसलता है और घूमती शाफ्ट तक बिजली पहुंचाता है।',
+    roleHi: 'स्थिर स्प्रिंग-युक्त कार्बन ब्रश जो घूमते कम्यूटेटर तक डीसी करंट पहुंचाते हैं।',
+    working: 'Maintains gentle spring pressure (~2 V total drop) while conducting heavy armature current via flexible copper pigtails.',
+    workingHi: 'हल्के स्प्रिंग दबाव से घूमते कम्यूटेटर पर फिसलते हुए कॉपर पिगटेल द्वारा आर्मेचर करंट पहुंचाते हैं।',
+    intuition: 'Self-lubricating graphite wears gently instead of scratching copper bars.',
+    intuitionHi: 'चिकना ग्रेफाइट तांबे के सेगमेंट को बिना नुकसान पहुंचाए बिजली पहुंचाता है।',
     narration:
       'Mounted to the stationary rocker ring are four brass brush boxes positioned along the neutral axes, holding spring-pressed electro-graphite brushes. Flexible braided copper pigtails carry heavy armature current directly to the carbon blocks without heating the pressure springs. Because graphite is naturally self-lubricating and softer than copper, the brushes wear gradually instead of scoring the precious commutator bars.',
     narrationHi:
@@ -282,8 +296,10 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     materialHi: '42CrMo4 अलॉय स्टील',
     role: 'High-tensile stepped axle carrying the armature core, commutator, and output keyway.',
     roleHi: 'मज़बूत स्टील धुरी जिस पर आर्मेचर, कम्यूटेटर और आउटपुट कीवे जुड़े होते हैं।',
-    intuition: 'Locks the armature coils and commutator segments together so switching stays 100% phase-locked.',
-    intuitionHi: 'यह आर्मेचर कॉइल और कम्यूटेटर को एक साथ लॉक रखती है ताकि करंट पलटने का समय हमेशा सटीक रहे।',
+    working: 'Maintains fixed angular lock between armature coils and commutator segments while delivering high DC starting torque via the keyway.',
+    workingHi: 'आर्मेचर और कम्यूटेटर के बीच कोण लॉक रखते हुए हाई स्टार्टिंग टॉर्क को आउटपुट कीवे तक भेजती है।',
+    intuition: 'Locks coils and commutator together so switching stays 100% phase-locked.',
+    intuitionHi: 'कॉइल और कम्यूटेटर को एक साथ लॉक रखती है ताकि कम्यूटेशन सटीक रहे।',
     narration:
       'Machined from forty-two-C-r-M-o-four high-tensile alloy steel, the stepped shaft locks both the laminated armature core and the copper commutator onto a single rigid centerline. Precision bearing journals support radial loads at each end, while the front DIN parallel keyway transmits full starting torque—famously high in DC motors—directly to your driven machinery.',
     narrationHi:
@@ -319,9 +335,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Cast Iron & 52100 Bearing Steel',
     materialHi: 'कास्ट आयरन और 52100 बेयरिंग स्टील',
     role: 'Drive-end locating bell housing preserving air-gap concentricity under load.',
-    roleHi: 'आगे का बेल हाउसिंग कवर और बॉल बेयरिंग जो भारी लोड पर भी एयर-गैप बराबर रखता है।',
-    intuition: 'Carries heavy radial coupling forces smoothly through ten precision chrome-steel balls.',
-    intuitionHi: 'दस क्रोम-स्टील बॉल्स वाले बेयरिंग के ज़रिए यह भारी बेल्ट या कपलिंग लोड को आसानी से सहता है।',
+    roleHi: 'आगे का बेल हाउसिंग कवर और बॉल बेयरिंग जो एयर-गैप बराबर रखता है।',
+    working: 'Carries radial drive loads on 10 chrome-steel balls and keeps the armature strictly centered between the 4 main pole shoes.',
+    workingHi: '10 स्टील बॉल्स वाले बेयरिंग पर भार संभालता है और आर्मेचर को चारों फील्ड पोलों के बीच केंद्रित रखता है।',
+    intuition: 'Prevents magnetic pull imbalance across the narrow air gap.',
+    intuitionHi: 'चारों ओर समान एयर-गैप रखकर असमान चुंबकीय खिंचाव से बचाता है।',
     narration:
       'Bolted to the front face of the magnetic yoke, the drive-end shield centers the armature cleanly between the four salient pole shoes. Inside its machined pocket, a ten-ball deep-groove bearing equipped with a brass grease zerk absorbs high radial belt and gear forces. Keeping the armature dead center prevents unequal magnetic pull across the pole shoes.',
     narrationHi:
@@ -357,9 +375,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Cast Iron & 52100 Bearing Steel',
     materialHi: 'कास्ट आयरन और 52100 बेयरिंग स्टील',
     role: 'Ventilated commutator-end housing supporting the floating bearing and brush inspection.',
-    roleHi: 'पिछला हवादार कवर जो फ्लोटिंग बेयरिंग को थामता है और ब्रश की जांच-पड़ताल की सुविधा देता है।',
-    intuition: 'Open louver windows let technicians inspect brush wear and blow out carbon dust safely.',
-    intuitionHi: 'इसके हवादार खुले हिस्से कूलिंग हवा बाहर निकालते हैं और कार्बन ब्रश की स्थिति देखने में मदद करते हैं।',
+    roleHi: 'पिछला हवादार कवर जो फ्लोटिंग बेयरिंग को थामता है और ब्रश जांच की सुविधा देता है।',
+    working: 'Supports the rear bearing with thermal axial float while allowing ventilation air and easy carbon-brush maintenance.',
+    workingHi: 'पिछले बेयरिंग को थर्मल फ्लोट के साथ सहारा देता है और कम्यूटेटर ठंडा रखने व ब्रश जांच की सुविधा देता है।',
+    intuition: 'Vented windows cool the commutator and let technicians check brush wear.',
+    intuitionHi: 'खुले वेंट्स कम्यूटेटर ठंडा रखते हैं और ब्रश जांच आसान बनाते हैं।',
     narration:
       'Closing the commutator end of the machine is a ventilated cast-iron shield carrying the rear floating ball bearing. Notice the open cooling ports around its perimeter—essential on brushed DC motors so fresh air cools the commutator while allowing technicians to check brush length and spring tension during routine maintenance.',
     narrationHi:
@@ -395,9 +415,11 @@ export const DC_MOTOR_PARTS: MotorPartData[] = [
     material: 'Cast Iron & 4 Brass Terminal Studs',
     materialHi: 'कास्ट आयरन और 4 ब्रास स्टड्स',
     role: 'Top junction box exposing Armature (A1/A2) and Shunt Field (F1/F2) supply terminals.',
-    roleHi: 'ऊपरी जंक्शन बॉक्स जिसमें आर्मेचर (A1/A2) और फील्ड (F1/F2) सप्लाई के चार टर्मिनल होते हैं।',
-    intuition: 'Reversing only A1 and A2—without flipping F1 and F2—reverses DC motor spin cleanly.',
-    intuitionHi: 'फील्ड (F1/F2) को बदले बिना केवल आर्मेचर (A1/A2) की पोलैरिटी पलटकर मोटर की दिशा बदली जा सकती है।',
+    roleHi: 'ऊपरी जंक्शन बॉक्स जिसमें आर्मेचर (A1/A2) और फील्ड (F1/F2) टर्मिनल होते हैं।',
+    working: 'Separates armature brush terminals (A1/A2) from shunt field terminals (F1/F2), enabling independent speed control and polarity reversal.',
+    workingHi: 'आर्मेचर (A1/A2) और शंट फील्ड (F1/F2) को अलग रखकर आसान स्पीड कंट्रोल और दिशा बदलने की सुविधा देता है।',
+    intuition: 'Reversing only A1/A2 reverses spin without touching F1/F2.',
+    intuitionHi: 'केवल A1/A2 की पोलैरिटी पलटकर मोटर उल्टी चलाई जा सकती है।',
     narration:
       'Mounted atop the magnetic yoke, the DC terminal box separates the motor’s two independent electrical circuits onto four labeled brass studs: A-one and A-two for the rotating armature brushes, and F-one and F-two for the stationary shunt field coils. That separation is why DC motors offer effortless speed and direction control—reverse A-one and A-two alone and torque flips instantaneously.',
     narrationHi:
