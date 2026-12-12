@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { PARTS_BY_ID } from '../data/parts';
+import { getPartById } from '../data/machineRegistry';
 import { useMotorStore } from '../store/useMotorStore';
 
 /**
@@ -17,7 +17,7 @@ export const HologramReticle: React.FC = () => {
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const introComplete = useMotorStore((s) => s.introComplete);
 
-  const activePart = selectedPartId ? PARTS_BY_ID[selectedPartId] : null;
+  const activePart = getPartById(selectedPartId);
 
   const material = useMemo(
     () =>
@@ -41,11 +41,13 @@ export const HologramReticle: React.FC = () => {
 
     const targetScale =
       introComplete && activePart
-        ? activePart.id === 'terminal-box'
+        ? activePart.id.includes('terminal-box')
           ? 0.68
-          : activePart.id === 'shaft'
+          : activePart.id.includes('shaft')
             ? 0.85
-            : 1.65
+            : activePart.id === 'dc-commutator'
+              ? 0.72
+              : 1.65
         : 0.001;
 
     currentScaleRef.current = THREE.MathUtils.damp(

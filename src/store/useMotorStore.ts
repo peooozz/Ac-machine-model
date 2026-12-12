@@ -1,18 +1,25 @@
 import { create } from 'zustand';
-import { MOTOR_PARTS } from '../data/parts';
+import { Language } from '../data/i18n';
+import { getMachineParts, MachineType } from '../data/machineRegistry';
 
 export type MotorMode = 'ASSEMBLED' | 'EXPLODED' | 'WORKING';
 export type ThemeMode = 'dark' | 'light';
+export type AppPage = 'home' | 'viewer';
 
 interface MotorState {
-  // Lifecycle & Scene Mode
+  // Navigation & Global Preferences
+  page: AppPage;
+  machineType: MachineType;
+  language: Language;
   theme: ThemeMode;
+
+  // Lifecycle & Scene Mode
   loadingProgress: number;
   introComplete: boolean;
   mode: MotorMode;
   explodeAmount: number; // 0..1
   cutaway: boolean;
-  cutawayDepth: number; // 0 (closed) .. 1 (deep 3/4 core reveal), default half = 0.52
+  cutawayDepth: number; // 0..1
 
   // Selection & Hover
   selectedPartId: string | null;
@@ -24,13 +31,20 @@ interface MotorState {
   tourActive: boolean;
   tourIndex: number;
 
-  // Working Mode Physics
+  // AC Working Mode Physics
   frequencyHz: 50 | 60;
   poles: 2 | 4 | 6 | 8;
   slipPercent: number; // 0..10
-  phaseReversed: boolean; // Swap V & W phases to reverse rotation interactively
+  phaseReversed: boolean;
   showFieldArrows: boolean;
   showInducedCurrent: boolean;
+
+  // DC Working Mode Physics
+  dcArmatureVolts: number; // 40..240 V
+  dcFieldAmps: number; // 0.8..3.0 A
+  dcLoadAmps: number; // 5..65 A
+  dcPolarityReversed: boolean;
+  showBrushSparks: boolean;
 
   // Narration Preferences
   narrationMuted: boolean;
@@ -41,8 +55,13 @@ interface MotorState {
   activeWordIndex: number;
 
   // Actions
+  enterMachine: (machineType: MachineType) => void;
+  goHome: () => void;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
+
   setLoadingProgress: (progress: number) => void;
   setIntroComplete: (done: boolean) => void;
   setMode: (mode: MotorMode) => void;
@@ -68,6 +87,12 @@ interface MotorState {
   setShowFieldArrows: (show: boolean) => void;
   setShowInducedCurrent: (show: boolean) => void;
 
+  setDcArmatureVolts: (v: number) => void;
+  setDcFieldAmps: (a: number) => void;
+  setDcLoadAmps: (a: number) => void;
+  toggleDcPolarityReversed: () => void;
+  setShowBrushSparks: (show: boolean) => void;
+
   setNarrationMuted: (muted: boolean) => void;
   setNarrationRate: (rate: number) => void;
   setSelectedVoiceURI: (uri: string | null) => void;
@@ -76,9 +101,13 @@ interface MotorState {
 }
 
 export const useMotorStore = create<MotorState>((set, get) => ({
+  page: 'home',
+  machineType: 'ac',
+  language: 'en',
   theme: 'dark',
-  loadingProgress: 0,
-  introComplete: false,
+
+  loadingProgress: 100,
+  introComplete: true,
   mode: 'ASSEMBLED',
   explodeAmount: 0,
   cutaway: false,
@@ -94,10 +123,16 @@ export const useMotorStore = create<MotorState>((set, get) => ({
 
   frequencyHz: 50,
   poles: 4,
-  slipPercent: 2.7, // Matches 1460 RPM at 50 Hz, 4 poles (1500 * (1 - 0.0267) = 1460)
+  slipPercent: 2.7,
   phaseReversed: false,
   showFieldArrows: true,
   showInducedCurrent: true,
+
+  dcArmatureVolts: 220,
+  dcFieldAmps: 2.4,
+  dcLoadAmps: 28,
+  dcPolarityReversed: false,
+  showBrushSparks: true,
 
   narrationMuted: false,
   narrationRate: 1.0,
@@ -106,9 +141,47 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   narrationPaused: false,
   activeWordIndex: -1,
 
+  enterMachine: (machineType) =>
+    set((s) => ({
+      page: 'viewer',
+      machineType,
+      loadingProgress: 0,
+      introComplete: false,
+      mode: 'ASSEMBLED',
+      explodeAmount: 0,
+      cutaway: false,
+      selectedPartId: null,
+      hoveredPartId: null,
+      tourActive: false,
+      tourIndex: 0,
+      narrationPlaying: false,
+      narrationPaused: false,
+      activeWordIndex: -1,
+      cameraResetNonce: s.cameraResetNonce + 1,
+    })),
+
+  goHome: () =>
+    set({
+      page: 'home',
+      selectedPartId: null,
+      hoveredPartId: null,
+      tourActive: false,
+      narrationPlaying: false,
+      narrationPaused: false,
+      activeWordIndex: -1,
+    }),
+
+  setLanguage: (language) => set({ language, activeWordIndex: -1 }),
+  toggleLanguage: () =>
+    set((s) => ({
+      language: s.language === 'en' ? 'hi' : 'en',
+      activeWordIndex: -1,
+    })),
+
   toggleTheme: () =>
     set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
   setTheme: (theme) => set({ theme }),
+
   setLoadingProgress: (loadingProgress) => set({ loadingProgress }),
   setIntroComplete: (introComplete) => set({ introComplete }),
 
@@ -162,7 +235,8 @@ export const useMotorStore = create<MotorState>((set, get) => ({
       set({ selectedPartId: null, tourActive: false, activeWordIndex: -1 });
       return;
     }
-    const idx = MOTOR_PARTS.findIndex((p) => p.id === id);
+    const parts = getMachineParts(get().machineType);
+    const idx = parts.findIndex((p) => p.id === id);
     set({
       selectedPartId: id,
       tourIndex: idx >= 0 ? idx : get().tourIndex,
@@ -180,7 +254,8 @@ export const useMotorStore = create<MotorState>((set, get) => ({
     })),
 
   startTour: () => {
-    const first = MOTOR_PARTS[0];
+    const parts = getMachineParts(get().machineType);
+    const first = parts[0];
     set({
       tourActive: true,
       tourIndex: 0,
@@ -201,9 +276,10 @@ export const useMotorStore = create<MotorState>((set, get) => ({
     }),
 
   nextTourPart: () => {
-    const { tourIndex } = get();
+    const { tourIndex, machineType } = get();
+    const parts = getMachineParts(machineType);
     const nextIdx = tourIndex + 1;
-    if (nextIdx >= MOTOR_PARTS.length) {
+    if (nextIdx >= parts.length) {
       set({
         tourActive: false,
         selectedPartId: null,
@@ -213,26 +289,28 @@ export const useMotorStore = create<MotorState>((set, get) => ({
     }
     set({
       tourIndex: nextIdx,
-      selectedPartId: MOTOR_PARTS[nextIdx].id,
+      selectedPartId: parts[nextIdx].id,
       activeWordIndex: -1,
     });
   },
 
   prevTourPart: () => {
-    const { tourIndex } = get();
+    const { tourIndex, machineType } = get();
+    const parts = getMachineParts(machineType);
     const prevIdx = Math.max(0, tourIndex - 1);
     set({
       tourIndex: prevIdx,
-      selectedPartId: MOTOR_PARTS[prevIdx].id,
+      selectedPartId: parts[prevIdx].id,
       activeWordIndex: -1,
     });
   },
 
   setTourIndex: (index) => {
-    const clamped = Math.max(0, Math.min(MOTOR_PARTS.length - 1, index));
+    const parts = getMachineParts(get().machineType);
+    const clamped = Math.max(0, Math.min(parts.length - 1, index));
     set({
       tourIndex: clamped,
-      selectedPartId: MOTOR_PARTS[clamped].id,
+      selectedPartId: parts[clamped].id,
       activeWordIndex: -1,
     });
   },
@@ -246,6 +324,16 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   setShowFieldArrows: (showFieldArrows) => set({ showFieldArrows }),
   setShowInducedCurrent: (showInducedCurrent) => set({ showInducedCurrent }),
 
+  setDcArmatureVolts: (dcArmatureVolts) =>
+    set({ dcArmatureVolts: Math.max(40, Math.min(240, dcArmatureVolts)) }),
+  setDcFieldAmps: (dcFieldAmps) =>
+    set({ dcFieldAmps: Math.max(0.8, Math.min(3.0, dcFieldAmps)) }),
+  setDcLoadAmps: (dcLoadAmps) =>
+    set({ dcLoadAmps: Math.max(5, Math.min(65, dcLoadAmps)) }),
+  toggleDcPolarityReversed: () =>
+    set((s) => ({ dcPolarityReversed: !s.dcPolarityReversed })),
+  setShowBrushSparks: (showBrushSparks) => set({ showBrushSparks }),
+
   setNarrationMuted: (narrationMuted) => set({ narrationMuted }),
   setNarrationRate: (narrationRate) => set({ narrationRate }),
   setSelectedVoiceURI: (selectedVoiceURI) => set({ selectedVoiceURI }),
@@ -254,7 +342,7 @@ export const useMotorStore = create<MotorState>((set, get) => ({
   setActiveWordIndex: (activeWordIndex) => set({ activeWordIndex }),
 }));
 
-/** Pure electrical physics helpers for Working Mode */
+/** Pure electrical physics helpers for AC Induction Motor */
 export function computeMotorPhysics(
   frequencyHz: number,
   poles: number,
@@ -275,5 +363,36 @@ export function computeMotorPhysics(
     rotorRpm,
     slipHz,
     relativeTorque,
+  };
+}
+
+/** Pure electrical physics helpers for Shunt-Wound DC Motor */
+export function computeDcMotorPhysics(
+  armatureVolts: number,
+  fieldAmps: number,
+  loadAmps: number
+) {
+  const Ra = 0.45; // Armature winding + brush drop resistance (Ohms)
+  const backEmf = Math.max(0, armatureVolts - loadAmps * Ra);
+  const ratedEb = 220 - 28 * Ra;
+  const ratedIf = 2.4;
+  const ratedRpm = 1500;
+  // Speed N ∝ Eb / Φ (flux roughly proportional to field current If)
+  const speedRpm = Math.min(
+    3600,
+    ratedRpm * (backEmf / ratedEb) * (ratedIf / Math.max(0.6, fieldAmps))
+  );
+  // Torque T ∝ Φ · Ia
+  const relativeTorque = Math.min(
+    100,
+    ((fieldAmps / ratedIf) * (loadAmps / 55)) * 100
+  );
+  const shaftPowerKw = (backEmf * loadAmps) / 1000;
+
+  return {
+    backEmf,
+    speedRpm,
+    relativeTorque,
+    shaftPowerKw,
   };
 }

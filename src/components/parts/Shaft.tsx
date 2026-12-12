@@ -1,16 +1,20 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { PARTS_BY_ID } from '../../data/parts';
+import { getPartById } from '../../data/machineRegistry';
 import { createStudioMaterial } from '../../scene/materials';
 import { getProceduralTextures } from '../../scene/proceduralTextures';
 import { PartWrapper } from './PartWrapper';
 
 interface ShaftProps {
   workingSpinRef: React.MutableRefObject<number>;
+  partId?: string;
 }
 
-export const Shaft: React.FC<ShaftProps> = ({ workingSpinRef }) => {
-  const part = PARTS_BY_ID['shaft'];
+export const Shaft: React.FC<ShaftProps> = ({
+  workingSpinRef,
+  partId = 'shaft',
+}) => {
+  const part = getPartById(partId)!;
 
   const materials = useMemo(() => {
     const tex = getProceduralTextures();

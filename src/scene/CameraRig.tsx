@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { OrbitControls } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { PARTS_BY_ID } from '../data/parts';
+import { getPartById } from '../data/machineRegistry';
 import { useMotorStore } from '../store/useMotorStore';
 
 const ASSEMBLED_CAM: [number, number, number] = [4.35, 1.75, 4.35];
@@ -21,6 +21,7 @@ export const CameraRig: React.FC = () => {
   const [idleRotate, setIdleRotate] = React.useState(false);
 
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
+  const machineType = useMotorStore((s) => s.machineType);
   const mode = useMotorStore((s) => s.mode);
   const loadingProgress = useMotorStore((s) => s.loadingProgress);
   const introComplete = useMotorStore((s) => s.introComplete);
@@ -83,15 +84,17 @@ export const CameraRig: React.FC = () => {
       introSweptRef.current = true;
       camera.position.set(7.2, 2.9, 6.8);
       flyCamera(ASSEMBLED_CAM, ASSEMBLED_TARGET, 1.45, 'power3.out');
+    } else if (loadingProgress < 50) {
+      introSweptRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadingProgress]);
+  }, [loadingProgress, machineType]);
 
   // Frame clicked component comfortably (never over-zoomed, full part + context visible)
   useEffect(() => {
     if (!introComplete) return;
     if (!selectedPartId) return;
-    const part = PARTS_BY_ID[selectedPartId];
+    const part = getPartById(selectedPartId);
     if (!part) return;
 
     const explodeAmount = useMotorStore.getState().explodeAmount;

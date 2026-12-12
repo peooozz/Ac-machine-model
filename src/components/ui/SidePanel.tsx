@@ -1,25 +1,35 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers, X } from 'lucide-react';
-import { MOTOR_PARTS, PARTS_BY_ID } from '../../data/parts';
+import { UI_TEXT } from '../../data/i18n';
+import { getMachineParts, getPartById } from '../../data/machineRegistry';
+import { getLocalizedPart } from '../../data/parts';
 import { useMotorStore } from '../../store/useMotorStore';
 
 export const SidePanel: React.FC = () => {
   const [desktopExpanded, setDesktopExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const machineType = useMotorStore((s) => s.machineType);
+  const language = useMotorStore((s) => s.language);
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const hoveredPartId = useMotorStore((s) => s.hoveredPartId);
   const selectPart = useMotorStore((s) => s.selectPart);
   const setHoveredPart = useMotorStore((s) => s.setHoveredPart);
 
-  const selectedPart = selectedPartId ? PARTS_BY_ID[selectedPartId] : null;
+  const t = UI_TEXT[language];
+  const parts = getMachineParts(machineType);
+  const selectedPart = getPartById(selectedPartId);
+  const selectedLocalized = selectedPart
+    ? getLocalizedPart(selectedPart, language)
+    : null;
 
   const renderList = () => (
     <div className="custom-scroll max-h-[42vh] space-y-1 overflow-y-auto pr-1 md:max-h-[54vh]">
-      {MOTOR_PARTS.map((part) => {
+      {parts.map((part) => {
         const isSelected = selectedPartId === part.id;
         const isHovered = hoveredPartId === part.id;
+        const loc = getLocalizedPart(part, language);
         return (
           <button
             key={part.id}
@@ -46,9 +56,9 @@ export const SidePanel: React.FC = () => {
               {part.order}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium">{part.name}</div>
+              <div className="truncate text-xs font-medium">{loc.name}</div>
               <div className="truncate text-[10px] text-slate-500 dark:text-zinc-400">
-                {part.material}
+                {loc.material}
               </div>
             </div>
           </button>
@@ -59,8 +69,7 @@ export const SidePanel: React.FC = () => {
 
   return (
     <>
-      {/* Desktop Compact Drawer */}
-      <aside className="glass-panel pointer-events-auto fixed right-5 top-24 z-20 hidden flex-col rounded-2xl md:flex">
+      <aside className="glass-panel pointer-events-auto fixed right-5 top-28 z-20 hidden flex-col rounded-2xl md:flex">
         <button
           type="button"
           onClick={() => setDesktopExpanded((c) => !c)}
@@ -69,7 +78,7 @@ export const SidePanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-[#9f6729] dark:text-[#d9ab73]" />
             <span className="font-display text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-zinc-100">
-              Parts ({MOTOR_PARTS.length})
+              {t.parts} ({parts.length})
             </span>
           </div>
           {desktopExpanded ? (
@@ -83,7 +92,7 @@ export const SidePanel: React.FC = () => {
           {desktopExpanded && (
             <motion.div
               initial={{ height: 0, width: 170, opacity: 0 }}
-              animate={{ height: 'auto', width: 276, opacity: 1 }}
+              animate={{ height: 'auto', width: 280, opacity: 1 }}
               exit={{ height: 0, width: 170, opacity: 0 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden px-3 pb-3"
@@ -94,7 +103,6 @@ export const SidePanel: React.FC = () => {
         </AnimatePresence>
       </aside>
 
-      {/* Mobile Bottom Sheet Trigger & Drawer */}
       <div className="pointer-events-auto fixed bottom-[106px] right-3 z-20 md:hidden">
         <button
           type="button"
@@ -102,7 +110,9 @@ export const SidePanel: React.FC = () => {
           className="glass-panel flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-[#f4d7b0]"
         >
           <Layers className="h-3.5 w-3.5 text-[#9f6729] dark:text-[#d9ab73]" />
-          <span>{selectedPart ? selectedPart.name : 'Parts (11)'}</span>
+          <span>
+            {selectedLocalized ? selectedLocalized.name : `${t.parts} (${parts.length})`}
+          </span>
           {mobileOpen ? (
             <ChevronDown className="h-3.5 w-3.5" />
           ) : (
@@ -122,7 +132,7 @@ export const SidePanel: React.FC = () => {
           >
             <div className="mb-2 flex items-center justify-between">
               <span className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-zinc-100">
-                Motor Subassemblies
+                {t.subassemblies}
               </span>
               <button
                 type="button"

@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MOTOR_PARTS, PARTS_BY_ID } from '../data/parts';
+import { getLocalizedPart } from '../data/parts';
+import { getMachineParts, getPartById } from '../data/machineRegistry';
 import { useMotorStore } from '../store/useMotorStore';
-import { NarrationProvider, NarrationVoice } from './narration/types';
 import { ElevenLabsProvider } from './narration/elevenLabsProvider';
+import { NarrationProvider, NarrationVoice } from './narration/types';
 
 const elevenLabsKey = import.meta.env.VITE_ELEVENLABS_API_KEY as string | undefined;
-// Always expose ElevenLabsProvider wrapper (falls back cleanly to WebSpeech + Indian EN-IN when no key is set)
 const defaultProvider: NarrationProvider = new ElevenLabsProvider(elevenLabsKey ?? '');
 
 /**
- * Orchestrates part narration playback, voice selection, speed control,
- * mute fallback, word highlighting, and Guided Tour auto-advance.
- * Accepts an optional NarrationProvider (e.g. ElevenLabs / MP3 audio later).
+ * Orchestrates part narration playback, bilingual (EN/HI) switching, voice selection,
+ * speed control, mute fallback, word highlighting, and Guided Tour auto-advance.
  */
 export function useNarration(provider: NarrationProvider = defaultProvider) {
   const [voices, setVoices] = useState<NarrationVoice[]>(() =>
     provider.getVoices()
   );
 
+  const page = useMotorStore((s) => s.page);
+  const machineType = useMotorStore((s) => s.machineType);
+  const language = useMotorStore((s) => s.language);
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const tourActive = useMotorStore((s) => s.tourActive);
   const narrationMuted = useMotorStore((s) => s.narrationMuted);
@@ -39,7 +41,6 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
     }
   }, []);
 
-  // Sync available OS voices + pick a crisp default English voice
   useEffect(() => {
     const syncVoices = () => {
       const list = provider.getVoices();
@@ -61,18 +62,20 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
 
   const speakPart = useCallback(
     (partId: string) => {
-      const part = PARTS_BY_ID[partId];
+      const part = getPartById(partId);
       if (!part) return;
 
       clearTourTimer();
       const state = useMotorStore.getState();
+      const localized = getLocalizedPart(part, state.language);
 
       provider.speak(
-        part.narration,
+        localized.narration,
         {
           rate: state.narrationRate,
           voiceId: state.selectedVoiceURI,
           muted: state.narrationMuted,
+          language: state.language,
           clipId: part.id,
         },
         {
@@ -85,7 +88,6 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
           },
           onEnd: () => {
             useMotorStore.getState().setNarrationState(false, false);
-            // Auto-advance during Guided Tour after a short breathing pause
             if (useMotorStore.getState().tourActive) {
               clearTourTimer();
               tourAdvanceTimer.current = window.setTimeout(() => {
@@ -101,10 +103,9 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
     [clearTourTimer, nextTourPart, provider]
   );
 
-  // Automatically narrate whenever selected part changes during Guided Tour,
-  // or stop cleanly when selection is cleared.
+  // Stop speech when returning to home or clearing selection; narrate when selecting a part
   useEffect(() => {
-    if (!selectedPartId) {
+    if (page !== 'viewer' || !selectedPartId) {
       clearTourTimer();
       provider.stop();
       setNarrationState(false, false);
@@ -112,18 +113,10 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
       return;
     }
 
-    if (tourActive) {
-      speakPart(selectedPartId);
-    } else {
-      // If clicking a part directly outside tour, stop previous narration unless replay clicked,
-      // OR auto-narrate if not muted! Wait: auto-narrating on part click feels super responsive!
-      speakPart(selectedPartId);
-    }
-
-    return () => {
-      clearTourTimer();
-    };
+    speakPart(selectedPartId);
+    return () => clearTourTimer();
   }, [
+    page,
     selectedPartId,
     tourActive,
     speakPart,
@@ -133,30 +126,42 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
     setActiveWordIndex,
   ]);
 
-  // Restart speech immediately if rate, voice, or mute toggles while speaking
-  const prevSettingsRef = useRef({ narrationRate, selectedVoiceURI, narrationMuted });
+  // Restart speech immediately if rate, voice, language, or mute changes while active
+  const prevSettingsRef = useRef({
+    narrationRate,
+    selectedVoiceURI,
+    narrationMuted,
+    language,
+  });
   useEffect(() => {
     const prev = prevSettingsRef.current;
     const changed =
       prev.narrationRate !== narrationRate ||
       prev.selectedVoiceURI !== selectedVoiceURI ||
-      prev.narrationMuted !== narrationMuted;
-    prevSettingsRef.current = { narrationRate, selectedVoiceURI, narrationMuted };
+      prev.narrationMuted !== narrationMuted ||
+      prev.language !== language;
+    prevSettingsRef.current = {
+      narrationRate,
+      selectedVoiceURI,
+      narrationMuted,
+      language,
+    };
 
-    if (changed && selectedPartId && (narrationPlaying || tourActive)) {
+    if (changed && page === 'viewer' && selectedPartId && (narrationPlaying || tourActive)) {
       speakPart(selectedPartId);
     }
   }, [
+    page,
     narrationRate,
     selectedVoiceURI,
     narrationMuted,
+    language,
     selectedPartId,
     narrationPlaying,
     tourActive,
     speakPart,
   ]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       clearTourTimer();
@@ -165,8 +170,9 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
   }, [clearTourTimer, provider]);
 
   const togglePlayPause = useCallback(() => {
+    const parts = getMachineParts(machineType);
     if (!selectedPartId) {
-      useMotorStore.getState().selectPart(MOTOR_PARTS[0].id);
+      useMotorStore.getState().selectPart(parts[0].id);
       return;
     }
     if (narrationPlaying && !narrationPaused) {
@@ -180,6 +186,7 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
       speakPart(selectedPartId);
     }
   }, [
+    machineType,
     selectedPartId,
     narrationPlaying,
     narrationPaused,
@@ -197,20 +204,21 @@ export function useNarration(provider: NarrationProvider = defaultProvider) {
   const skipNext = useCallback(() => {
     clearTourTimer();
     provider.stop();
-    const currentId = useMotorStore.getState().selectedPartId;
-    const idx = MOTOR_PARTS.findIndex((p) => p.id === currentId);
-    const nextIdx = idx < 0 ? 0 : (idx + 1) % MOTOR_PARTS.length;
-    useMotorStore.getState().selectPart(MOTOR_PARTS[nextIdx].id);
+    const state = useMotorStore.getState();
+    const parts = getMachineParts(state.machineType);
+    const idx = parts.findIndex((p) => p.id === state.selectedPartId);
+    const nextIdx = idx < 0 ? 0 : (idx + 1) % parts.length;
+    state.selectPart(parts[nextIdx].id);
   }, [clearTourTimer, provider]);
 
   const skipPrev = useCallback(() => {
     clearTourTimer();
     provider.stop();
-    const currentId = useMotorStore.getState().selectedPartId;
-    const idx = MOTOR_PARTS.findIndex((p) => p.id === currentId);
-    const prevIdx =
-      idx <= 0 ? MOTOR_PARTS.length - 1 : idx - 1;
-    useMotorStore.getState().selectPart(MOTOR_PARTS[prevIdx].id);
+    const state = useMotorStore.getState();
+    const parts = getMachineParts(state.machineType);
+    const idx = parts.findIndex((p) => p.id === state.selectedPartId);
+    const prevIdx = idx <= 0 ? parts.length - 1 : idx - 1;
+    state.selectPart(parts[prevIdx].id);
   }, [clearTourTimer, provider]);
 
   return useMemo(

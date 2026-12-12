@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ComponentInspector } from './components/ui/ComponentInspector';
+import { HomePage } from './components/ui/HomePage';
 import { LoadingOverlay } from './components/ui/LoadingOverlay';
 import { NarrationCaptions } from './components/ui/NarrationCaptions';
 import { SidePanel } from './components/ui/SidePanel';
@@ -12,6 +13,7 @@ import { useMotorStore } from './store/useMotorStore';
 
 export const App: React.FC = () => {
   const theme = useMotorStore((s) => s.theme);
+  const page = useMotorStore((s) => s.page);
   const { voices, togglePlayPause, replay, skipNext, skipPrev } =
     useNarration();
 
@@ -20,6 +22,14 @@ export const App: React.FC = () => {
     root.classList.remove('dark', 'light');
     root.classList.add(theme);
   }, [theme]);
+
+  if (page === 'home') {
+    return (
+      <main className="relative h-screen w-screen overflow-y-auto overflow-x-hidden select-none">
+        <HomePage />
+      </main>
+    );
+  }
 
   return (
     <main className="relative h-screen w-screen overflow-hidden select-none">

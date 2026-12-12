@@ -33,13 +33,20 @@ export class WebSpeechProvider implements NarrationProvider {
     if (!this.isSupported()) return [];
     const list = window.speechSynthesis
       .getVoices()
-      .filter((v) => v.lang.toLowerCase().startsWith('en'));
+      .filter((v) => {
+        const l = v.lang.toLowerCase();
+        return l.startsWith('en') || l.startsWith('hi');
+      });
 
-    // Surface Indian English (`en-IN`) voices first, followed by other English voices
+    // Surface Indian English (`en-IN`) & Hindi (`hi-IN`) voices first
     const sorted = [...list].sort((a, b) => {
-      const aIn = a.lang.toLowerCase() === 'en-in' ? 0 : 1;
-      const bIn = b.lang.toLowerCase() === 'en-in' ? 0 : 1;
-      return aIn - bIn;
+      const score = (v: SpeechSynthesisVoice) => {
+        const l = v.lang.toLowerCase();
+        if (l === 'hi-in') return 0;
+        if (l === 'en-in') return 1;
+        return 2;
+      };
+      return score(a) - score(b);
     });
 
     return sorted.map((v) => ({
@@ -62,11 +69,27 @@ export class WebSpeechProvider implements NarrationProvider {
     };
   }
 
-  private resolveVoice(voiceId: string | null): {
+  private resolveVoice(
+    voiceId: string | null,
+    language: 'en' | 'hi' = 'en'
+  ): {
     voice?: SpeechSynthesisVoice;
     lang?: string;
   } {
     const voices = window.speechSynthesis.getVoices();
+
+    if (language === 'hi') {
+      const hindiVoices = voices.filter(
+        (v) =>
+          v.lang.toLowerCase().startsWith('hi') ||
+          /hindi|madhur|swara|hemant|kalpana/i.test(v.name)
+      );
+      if (hindiVoices.length > 0) {
+        return { voice: hindiVoices[0], lang: 'hi-IN' };
+      }
+      return { lang: 'hi-IN' };
+    }
+
     const indianVoices = voices.filter(
       (v) =>
         v.lang.toLowerCase() === 'en-in' ||
@@ -137,7 +160,7 @@ export class WebSpeechProvider implements NarrationProvider {
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
 
-      const resolved = this.resolveVoice(options.voiceId);
+      const resolved = this.resolveVoice(options.voiceId, options.language ?? 'en');
       if (resolved.voice) utterance.voice = resolved.voice;
       if (resolved.lang) utterance.lang = resolved.lang;
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { PARTS_BY_ID } from '../../data/parts';
+import { getPartById } from '../../data/machineRegistry';
 import { createStudioMaterial } from '../../scene/materials';
 import { getProceduralTextures } from '../../scene/proceduralTextures';
 import { PartWrapper } from './PartWrapper';
@@ -232,8 +232,10 @@ export const EndShieldGeometryGroup: React.FC<EndShieldGeometryProps> = ({
   );
 };
 
-export const FrontEndShield: React.FC = () => {
-  const part = PARTS_BY_ID['front-shield'];
+export const FrontEndShield: React.FC<{ partId?: string }> = ({
+  partId = 'front-shield',
+}) => {
+  const part = getPartById(partId)!;
   return (
     <PartWrapper part={part}>
       <EndShieldGeometryGroup direction={1} />

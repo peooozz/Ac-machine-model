@@ -173,7 +173,7 @@ export class ElevenLabsProvider implements NarrationProvider {
         ? options.voiceId
         : ELEVENLABS_VOICES[0].id;
 
-    const cacheKey = `${voiceId}:${options.clipId ?? text}`;
+    const cacheKey = `${options.language ?? 'en'}:${voiceId}:${options.clipId ?? text}`;
     const cached = this.cache.get(cacheKey);
     if (cached) {
       this.playClip(cached, options.rate, sessionId, callbacks);

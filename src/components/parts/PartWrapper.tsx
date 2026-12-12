@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
-import { MotorPartData } from '../../data/parts';
+import { getLocalizedPart, MotorPartData } from '../../data/parts';
 import { useMotorStore } from '../../store/useMotorStore';
 import { STATOR_CUTAWAY_PLANE, StudioMaterialUserData } from '../../scene/materials';
 
@@ -39,11 +39,13 @@ export const PartWrapper: React.FC<PartWrapperProps> = ({
   const hoveredPartId = useMotorStore((s) => s.hoveredPartId);
   const mode = useMotorStore((s) => s.mode);
   const theme = useMotorStore((s) => s.theme);
+  const language = useMotorStore((s) => s.language);
   const cutaway = useMotorStore((s) => s.cutaway);
   const showLabels = useMotorStore((s) => s.showLabels);
   const introComplete = useMotorStore((s) => s.introComplete);
 
   const isLight = theme === 'light';
+  const localized = getLocalizedPart(part, language);
 
   const selectPart = useMotorStore((s) => s.selectPart);
   const setHoveredPart = useMotorStore((s) => s.setHoveredPart);
@@ -299,7 +301,7 @@ export const PartWrapper: React.FC<PartWrapperProps> = ({
                 className="inline-block h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: part.highlightColor }}
               />
-              <span>{part.name}</span>
+              <span>{localized.name}</span>
             </button>
           </Html>
         </group>

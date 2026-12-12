@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Environment, Lightformer } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
+import { DcMotorAssembly } from '../components/DcMotorAssembly';
 import { MotorAssembly } from '../components/MotorAssembly';
 import { useMotorStore } from '../store/useMotorStore';
 import { CameraRig } from './CameraRig';
@@ -15,6 +16,7 @@ export const MotorScene: React.FC = () => {
   const [recentActivity, setRecentActivity] = useState(true);
 
   const theme = useMotorStore((s) => s.theme);
+  const machineType = useMotorStore((s) => s.machineType);
   const mode = useMotorStore((s) => s.mode);
   const explodeAmount = useMotorStore((s) => s.explodeAmount);
   const cutaway = useMotorStore((s) => s.cutaway);
@@ -166,8 +168,12 @@ export const MotorScene: React.FC = () => {
 
         <CutawayController />
         <CameraRig />
-        <IntroAssembly />
-        <MotorAssembly />
+        <IntroAssembly key={machineType} />
+        {machineType === 'dc' ? (
+          <DcMotorAssembly key="dc" />
+        ) : (
+          <MotorAssembly key="ac" />
+        )}
         <StudioFloor />
 
         {postReady && (

@@ -9,7 +9,8 @@ export interface SpeakOptions {
   rate: number;
   voiceId: string | null;
   muted: boolean;
-  /** Optional part ID for pre-recorded MP3 or ElevenLabs cached clip lookup */
+  language?: 'en' | 'hi';
+  /** Optional part ID for pre-recorded MP3 or cached clip lookup */
   clipId?: string;
 }
 

@@ -1,38 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { UI_TEXT } from '../../data/i18n';
 import { useMotorStore } from '../../store/useMotorStore';
 
-const LOADING_STAGES = [
-  { threshold: 0, label: 'Casting ribbed stator frame...' },
-  { threshold: 30, label: 'Stacking silicon-steel laminations...' },
-  { threshold: 58, label: 'Winding three-phase copper coils...' },
-  { threshold: 82, label: 'Aligning squirrel-cage rotor & bearings...' },
-];
-
 export const LoadingOverlay: React.FC = () => {
+  const machineType = useMotorStore((s) => s.machineType);
+  const language = useMotorStore((s) => s.language);
   const loadingProgress = useMotorStore((s) => s.loadingProgress);
   const introComplete = useMotorStore((s) => s.introComplete);
   const setLoadingProgress = useMotorStore((s) => s.setLoadingProgress);
   const [displayProgress, setDisplayProgress] = useState(0);
 
+  const t = UI_TEXT[language];
+
   useEffect(() => {
-    if (useMotorStore.getState().loadingProgress >= 100) {
+    if (loadingProgress >= 100) {
       setDisplayProgress(100);
       return;
     }
 
+    setDisplayProgress(0);
     let rafId = 0;
-    const durationMs = 1050;
+    const durationMs = 950;
     const startTime = performance.now();
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / durationMs);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const p = Math.min(1, elapsed / durationMs);
+      const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       const pct = Math.round(eased * 100);
       setDisplayProgress(pct);
 
-      if (t < 1) {
+      if (p < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
         setLoadingProgress(100);
@@ -41,12 +40,7 @@ export const LoadingOverlay: React.FC = () => {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [setLoadingProgress]);
-
-  const activeStage =
-    [...LOADING_STAGES]
-      .reverse()
-      .find((s) => displayProgress >= s.threshold) ?? LOADING_STAGES[0];
+  }, [machineType, loadingProgress, setLoadingProgress]);
 
   const isLoading = loadingProgress < 100;
 
@@ -56,7 +50,7 @@ export const LoadingOverlay: React.FC = () => {
         <motion.div
           key="loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#08090c] dark:bg-[#08090c]"
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(217,171,115,0.08)_0%,rgba(8,9,12,0)_60%)]" />
@@ -84,20 +78,17 @@ export const LoadingOverlay: React.FC = () => {
                 />
               </svg>
               <span className="absolute font-display text-xs font-semibold tracking-tight text-[#f4d7b0]">
-                3φ
+                {machineType === 'dc' ? 'DC' : '3φ'}
               </span>
             </div>
 
             <div>
               <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-[#d9ab73]">
-                IE3 160M • 15 kW • 4-Pole
+                {machineType === 'dc' ? t.dcEyebrow : t.acEyebrow}
               </div>
               <h1 className="font-display text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
-                3-Phase Induction Motor
+                {machineType === 'dc' ? t.dcTitle : t.acTitle}
               </h1>
-              <p className="mt-1.5 h-4 text-xs text-zinc-400">
-                {activeStage.label}
-              </p>
             </div>
 
             <div className="w-full">
@@ -108,7 +99,7 @@ export const LoadingOverlay: React.FC = () => {
                 />
               </div>
               <div className="mt-2 flex justify-between font-display text-[11px] tabular-nums tracking-wider text-zinc-500">
-                <span>ASSEMBLING 11 PARTS</span>
+                <span>{t.loadingParts}</span>
                 <span className="font-medium text-[#e5be8e]">
                   {displayProgress}%
                 </span>
@@ -125,9 +116,9 @@ export const LoadingOverlay: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.3 }}
-          className="glass-panel pointer-events-none fixed left-1/2 top-20 z-30 -translate-x-1/2 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-wider text-[#f4d7b0]"
+          className="glass-panel pointer-events-none fixed left-1/2 top-20 z-30 -translate-x-1/2 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-wider text-[#9f6729] dark:text-[#f4d7b0]"
         >
-          Finalizing Assembly...
+          {t.finalizing}
         </motion.div>
       )}
     </AnimatePresence>

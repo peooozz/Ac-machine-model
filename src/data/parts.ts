@@ -1,57 +1,92 @@
+import { Language } from './i18n';
+
 export type Vec3 = [number, number, number];
 
 export interface MotorPartData {
   id: string;
   code: string;
   subsystem: string;
+  subsystemHi: string;
   name: string;
+  nameHi: string;
   material: string;
+  materialHi: string;
   role: string;
+  roleHi: string;
   intuition: string;
+  intuitionHi: string;
   narration: string;
+  narrationHi: string;
   keySpecLabel: string;
+  keySpecLabelHi: string;
   keySpecValue: string;
+  keySpecValueHi: string;
   secondarySpecLabel: string;
+  secondarySpecLabelHi: string;
   secondarySpecValue: string;
+  secondarySpecValueHi: string;
   physicsPrinciple: string;
+  physicsPrincipleHi: string;
   assembledPos: Vec3;
   explodedPos: Vec3;
   cameraPos: Vec3;
   cameraTarget: Vec3;
   highlightColor: string;
-  /** Order along disassembly / guided tour sequence (1..11) */
   order: number;
-  /** Mechanical disassembly window [start, end] across global explodeAmount 0..1 */
   explodeRange: [number, number];
-  /** Whether cutaway clipping slices this outer/stator part open */
   cutawayAffected: boolean;
-  /** Slight axial roll in exploded mode (radians) during initial unbolting */
   explodeSpin: number;
-  /** Offset from part center for leader-line endpoint & <Html> label */
   labelOffset: Vec3;
+}
+
+export function getLocalizedPart(part: MotorPartData, lang: Language) {
+  const hi = lang === 'hi';
+  return {
+    subsystem: hi ? part.subsystemHi : part.subsystem,
+    name: hi ? part.nameHi : part.name,
+    material: hi ? part.materialHi : part.material,
+    role: hi ? part.roleHi : part.role,
+    intuition: hi ? part.intuitionHi : part.intuition,
+    narration: hi ? part.narrationHi : part.narration,
+    keySpecLabel: hi ? part.keySpecLabelHi : part.keySpecLabel,
+    keySpecValue: hi ? part.keySpecValueHi : part.keySpecValue,
+    secondarySpecLabel: hi ? part.secondarySpecLabelHi : part.secondarySpecLabel,
+    secondarySpecValue: hi ? part.secondarySpecValueHi : part.secondarySpecValue,
+    physicsPrinciple: hi ? part.physicsPrincipleHi : part.physicsPrinciple,
+  };
 }
 
 /**
  * Canonical 15 kW, 4-pole, 400V/50Hz IE3 squirrel-cage induction motor parts.
- * Exploded coordinates span [-6.2 .. +6.6] along Z so the entire disassembly stays crisp
- * and comfortably framed in view without getting cut off at screen edges.
  */
 export const MOTOR_PARTS: MotorPartData[] = [
   {
     id: 'stator-frame',
     code: 'SYS-01',
     subsystem: 'ENCLOSURE & THERMAL',
+    subsystemHi: 'आवरण और शीतलन',
     name: 'Stator Frame',
+    nameHi: 'स्टेटर फ्रेम (बाहरी बॉडी)',
     material: 'Sand-Cast Iron (EN-GJL-200)',
+    materialHi: 'सैंड-कास्ट आयरन (EN-GJL-200)',
     role: 'Structural outer housing that anchors the core and dissipates thermal loss.',
+    roleHi: 'मजबूत बाहरी ढांचा जो कोर को स्थिर रखता है और गर्मी को बाहर निकालता है।',
     intuition: 'It acts as both the rigid mechanical spine of the motor and a cast radiator shell.',
+    intuitionHi: 'यह मोटर की सुरक्षात्मक रीढ़ और हवा से ठंडा होने वाले रेडिएटर—दोनों का काम एक साथ करता है।',
     narration:
       'Think of the stator frame as the ribcage and radiator of the entire machine working as one casting. Molded from heavy grey cast iron, it holds the bearings and stator core in microscopic alignment while bolting rigidly to the machine bed. Those deep axial cooling fins dramatically expand outer surface area, letting forced air strip away internal heat before it ever reaches the copper windings.',
+    narrationHi:
+      'स्टेटर फ्रेम को मोटर की रीढ़ की हड्डी और रेडिएटर दोनों के रूप में समझें। मजबूत ग्रे कास्ट आयरन से ढला यह ढांचा अंदरूनी कोर और बेयरिंग को बिल्कुल सटीक संरेखण में रखता है और नीचे के पैरों से मशीन बेस पर कसता है। इसके बाहर बने ये गहरे कूलिंग फिन हवा के संपर्क का क्षेत्र बढ़ाते हैं, जिससे पंखे की हवा मोटर की गर्मी को तुरंत बाहर निकाल देती है।',
     keySpecLabel: 'Protection',
+    keySpecLabelHi: 'सुरक्षा',
     keySpecValue: 'IP55 TEFC • Frame 160M',
+    keySpecValueHi: 'IP55 TEFC • फ्रेम 160M',
     secondarySpecLabel: 'Mounting',
+    secondarySpecLabelHi: 'माउंटिंग',
     secondarySpecValue: 'IEC B3 Foot • 21 Fins',
+    secondarySpecValueHi: 'IEC B3 फुट • 21 फिन्स',
     physicsPrinciple: 'Forced Convection + Structural Rigidity',
+    physicsPrincipleHi: 'फोर्स्ड कन्वेक्शन और यांत्रिक मजबूती',
     assembledPos: [0, 0, 0],
     explodedPos: [0, 0, -2.0],
     cameraPos: [4.2, 2.0, 2.5],
@@ -67,17 +102,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'stator-core',
     code: 'SYS-02',
     subsystem: 'MAGNETIC CIRCUIT',
+    subsystemHi: 'चुंबकीय परिपथ',
     name: 'Stator Core',
+    nameHi: 'स्टेटर कोर (लैमिनेटेड)',
     material: '0.5 mm M400-50A Silicon Steel',
+    materialHi: '0.5 mm M400-50A सिलिकॉन स्टील',
     role: 'Laminated magnetic stack with 36 inner slots that channel alternating flux.',
+    roleHi: '36 अंदरूनी स्लॉट वाली पतली सिलिकॉन-स्टील पत्तियों का कोर जो चुंबकीय फ्लक्स को मार्ग देता है।',
     intuition: 'Stacking thin insulated sheets slices up eddy-current loops that would waste energy as heat.',
+    intuitionHi: 'पतली वार्निश-चढ़ी पत्तियों को जोड़ने से एडी-करंट रुकता है और बिजली की बर्बादी कम होती है।',
     narration:
       'Press-fitted tightly inside the frame sits the stator core, built from fifty-two wafer-thin silicon-steel laminations rather than one solid iron cylinder. Each half-millimeter sheet is coated with insulating varnish so circulating eddy currents cannot build up and bake the motor. Look closely along the inner bore: thirty-six precision teeth guide the magnetic flux cleanly across the air gap into the rotor.',
+    narrationHi:
+      'फ्रेम के अंदर कसा हुआ स्टेटर कोर किसी एक ठोस लोहे के ब्लॉक की बजाय बावन पतली सिलिकॉन-स्टील पत्तियों से बना होता है। हर पत्ती पर इंसुलेटिंग वार्निश की परत होती है ताकि एडी-करंट घूमकर ऊर्जा को गर्मी में न बदल सके। इसके अंदरूनी हिस्से में बने छत्तीस सटीक स्लॉट चुंबकीय फ्लक्स को एयर-गैप के पार रोटर तक पहुंचाते हैं।',
     keySpecLabel: 'Laminations',
+    keySpecLabelHi: 'लैमिनेशन',
     keySpecValue: '52 Sheets • 36 Slots',
+    keySpecValueHi: '52 शीट्स • 36 स्लॉट',
     secondarySpecLabel: 'Steel Grade',
+    secondarySpecLabelHi: 'स्टील ग्रेड',
     secondarySpecValue: 'M400-50A Silicon Steel',
+    secondarySpecValueHi: 'M400-50A सिलिकॉन स्टील',
     physicsPrinciple: 'Eddy-Current Suppression + Flux Guidance',
+    physicsPrincipleHi: 'एडी-करंट रोकथाम और फ्लक्स मार्गदर्शन',
     assembledPos: [0, 0, 0],
     explodedPos: [0, 0, -0.3],
     cameraPos: [3.9, 1.65, 3.8],
@@ -93,17 +140,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'stator-windings',
     code: 'SYS-03',
     subsystem: 'ELECTROMAGNETIC EXCITATION',
+    subsystemHi: 'विद्युतचुंबकीय उत्तेजना',
     name: 'Stator Windings',
+    nameHi: 'स्टेटर वाइंडिंग (3-फेज़ कॉइल)',
     material: 'Class F Enamelled Copper (155°C)',
+    materialHi: 'क्लास F इनेमल्ड कॉपर (155°C)',
     role: 'Three-phase coils spaced 120° electrically apart to synthesize a rotating magnetic field.',
+    roleHi: '120 डिग्री पर बंटी 3-फेज़ कॉपर कॉइल जो घूमता हुआ चुंबकीय क्षेत्र बनाती हैं।',
     intuition: 'Alternating currents in stationary copper produce an invisible spinning magnet with zero moving contacts.',
+    intuitionHi: 'स्थिर तांबे की कॉइल में 3-फेज़ AC करंट बिना किसी घूमते हिस्से के एक अदृश्य घूमता चुंबक बना देता है।',
     narration:
       'Woven through those thirty-six stator slots are three independent copper coil groups—phases U, V, and W—insulated with cream Nomex slot liners. Because the three AC currents rise and fall one hundred and twenty degrees apart in time, their combined four-pole magnetic field sweeps effortlessly around the bore. Nothing in the stator moves at all, yet the magnetic poles chase each other in a continuous circle.',
+    narrationHi:
+      'इन छत्तीस स्लॉट में तीन अलग-अलग कॉपर कॉइल सेट—फेज़ U, V और W—लगे होते हैं, जिन्हें नोमेक्स पेपर से इंसुलेट किया जाता है। चूंकि तीनों AC फेज़ एक सौ बीस डिग्री के अंतर पर बदलते हैं, इसलिए उनका संयुक्त चुंबकीय क्षेत्र स्टेटर के भीतर लगातार गोल घूमता रहता है। स्टेटर बिल्कुल स्थिर रहता है, फिर भी अंदर एक घूमता हुआ चुंबकीय क्षेत्र तैयार हो जाता है।',
     keySpecLabel: 'Winding',
+    keySpecLabelHi: 'वाइंडिंग',
     keySpecValue: '4-Pole • 18 Full-Pitch Coils',
+    keySpecValueHi: '4-पोल • 18 कॉइल सेट',
     secondarySpecLabel: 'Insulation',
+    secondarySpecLabelHi: 'इंसुलेशन',
     secondarySpecValue: 'Class F + Nomex Liners',
+    secondarySpecValueHi: 'क्लास F + नोमेक्स लाइनर',
     physicsPrinciple: 'Three-Phase Rotating MMF Synthesis',
+    physicsPrincipleHi: '3-फेज़ रोटेटिंग मैग्नेटिक फील्ड (RMF)',
     assembledPos: [0, 0, 0],
     explodedPos: [0, 0, 1.25],
     cameraPos: [3.9, 1.7, 5.2],
@@ -119,17 +178,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'rotor-core',
     code: 'SYS-04',
     subsystem: 'ROTATING MAGNETICS',
+    subsystemHi: 'घूर्णन चुंबकीय कोर',
     name: 'Rotor Core',
+    nameHi: 'रोटर कोर (तिरछे स्लॉट)',
     material: 'Laminated Electrical Steel',
+    materialHi: 'लैमिनेटेड इलेक्ट्रिकल स्टील',
     role: 'Rotating magnetic core with 28 skewed slots for smooth, quiet torque.',
+    roleHi: '28 तिरछे स्लॉट वाला घूमने वाला कोर जो स्मूद और बिना शोर के टॉर्क देता है।',
     intuition: 'Twisting the slots by one full pitch keeps stator and rotor teeth from locking together.',
+    intuitionHi: 'स्लॉट को हल्का तिरछा (Skew) रखने से स्टेटर और रोटर के दांत आपस में लॉक नहीं होते और हमिंग शोर खत्म होता है।',
     narration:
       'Floating across a razor-thin air gap inside the stator is the laminated rotor core, carrying twenty-eight outer slots. Notice how the slots spiral slightly along the length of the cylinder—exactly one slot pitch of twist from back to front. That subtle skew prevents stator and rotor teeth from magnetically snapping into alignment, eliminating jerky cogging torque and magnetic hum.',
+    narrationHi:
+      'स्टेटर के भीतर बेहद बारीक एयर-गैप के पार यह लैमिनेटेड रोटर कोर घूमता है, जिसमें अट्ठाईस बाहरी स्लॉट बने हैं। ध्यान से देखें तो ये स्लॉट सीधे होने की बजाय लंबाई में थोड़ा तिरछे यानी स्क्यू किए गए हैं। यह तिरछापन स्टेटर और रोटर के दांतों को चुंबकीय रूप से चिपकने से रोकता है, जिससे मोटर बिना झटके और शोर के चलती है।',
     keySpecLabel: 'Geometry',
+    keySpecLabelHi: 'संरचना',
     keySpecValue: '28 Slots • 44 Sheets',
+    keySpecValueHi: '28 स्लॉट • 44 पत्तियां',
     secondarySpecLabel: 'Slot Skew',
+    secondarySpecLabelHi: 'स्लॉट झुकाव',
     secondarySpecValue: '12.86° (1 Slot Pitch)',
+    secondarySpecValueHi: '12.86° (1 स्लॉट पिच)',
     physicsPrinciple: 'Anti-Cogging Harmonic Skew',
+    physicsPrincipleHi: 'कॉगिंग और हार्मोनिक शोर नियंत्रण',
     assembledPos: [0, 0, 0],
     explodedPos: [0, 0, 2.75],
     cameraPos: [3.7, 1.55, 6.4],
@@ -145,17 +216,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'squirrel-cage',
     code: 'SYS-05',
     subsystem: 'TORQUE GENERATION',
+    subsystemHi: 'टॉर्क निर्माण',
     name: 'Squirrel-Cage Bars & End Rings',
+    nameHi: 'स्क्विरल-केज बार और एंड रिंग्स',
     material: 'Die-Cast Pure Aluminium',
+    materialHi: 'डाई-कास्ट शुद्ध एल्यूमीनियम',
     role: 'Short-circuited conductor cage where induced currents react with stator flux to create torque.',
+    roleHi: 'शॉर्ट-सर्किटेड एल्यूमीनियम पिंजरा जिसमें प्रेरित करंट चुंबकीय बल से टॉर्क पैदा करता है।',
     intuition: 'The rotor has no wires connected to it—current is induced wirelessly, just like a transformer secondary.',
+    intuitionHi: 'रोटर में बाहर से कोई तार नहीं जुड़ा होता—ट्रांसफॉर्मर की सेकेंडरी कॉइल की तरह इसमें करंट अपने आप प्रेरित होता है।',
     narration:
       'Here is the genius of Nikola Tesla’s induction machine: twenty-eight heavy aluminium bars permanently welded at both ends into solid short-circuit rings, forming a rugged cage. The rotor has no wires or brushes connected to it at all; current is induced wirelessly across the air gap, just like the secondary coil of a transformer. Those swirling bar currents push against the spinning stator field via the Lorentz force, turning electrical energy straight into shaft torque.',
+    narrationHi:
+      'यही इंडक्शन मोटर की सबसे बड़ी खासियत है: अट्ठाईस मोटी एल्यूमीनियम की छड़ें दोनों सिरों पर भारी एंड-रिंग्स से जुड़कर एक पिंजरे जैसा ढांचा बनाती हैं। इस रोटर में बाहर से कोई तार या कार्बन ब्रश नहीं जुड़ा होता; ट्रांसफॉर्मर की तरह एयर-गैप के पार इसमें करंट अपने आप प्रेरित होता है। यही प्रेरित करंट लॉरेंत्ज़ बल के ज़रिए शाफ्ट को घुमाने वाला टॉर्क पैदा करता है।',
     keySpecLabel: 'Cage',
+    keySpecLabelHi: 'केज संरचना',
     keySpecValue: '28 Skewed Bars + 2 Rings',
+    keySpecValueHi: '28 तिरछी बार + 2 रिंग्स',
     secondarySpecLabel: 'Cooling Fins',
+    secondarySpecLabelHi: 'कूलिंग पंख',
     secondarySpecValue: '28 Cast End-Ring Blades',
+    secondarySpecValueHi: '28 कास्ट एंड-रिंग ब्लेड',
     physicsPrinciple: 'Faraday Induction + Lorentz Force',
+    physicsPrincipleHi: 'फैराडे प्रेरण + लॉरेंत्ज़ बल',
     assembledPos: [0, 0, 0],
     explodedPos: [0, 0, 4.15],
     cameraPos: [3.7, 1.55, 7.8],
@@ -171,17 +254,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'shaft',
     code: 'SYS-06',
     subsystem: 'MECHANICAL DRIVETRAIN',
+    subsystemHi: 'यांत्रिक ड्राइवट्रेन',
     name: 'Rotor Shaft',
+    nameHi: 'रोटर शाफ्ट',
     material: '42CrMo4 Alloy Steel (Ground)',
+    materialHi: '42CrMo4 अलॉय स्टील',
     role: 'Stepped steel axle delivering mechanical power via a DIN 6885 drive keyway.',
+    roleHi: 'मजबूत स्टील धुरी जो कीवे (Keyway) के ज़रिए बाहरी मशीन तक मैकेनिकल पावर पहुंचाती है।',
     intuition: 'Every kilowatt converted electromagnetically across the air gap leaves the machine through this shaft.',
+    intuitionHi: 'मोटर के अंदर बनी पूरी विद्युतचुंबकीय शक्ति इसी एक स्टील शाफ्ट के माध्यम से बाहर काम करती है।',
     narration:
       'Turned and precision-ground from high-tensile forty-two-C-r-M-o-four alloy steel, the stepped shaft locates the rotor core, ball bearings, and rear cooling fan at exact shoulders. On the output end, a milled parallel keyway holds a hardened steel feather key so pulleys, gearboxes, and couplings lock tight with zero slip. Every watt of torque created inside the squirrel cage exits the motor right here.',
+    narrationHi:
+      'हाई-टेंसाइल अलॉय स्टील से बनी यह स्टेप्ड शाफ्ट रोटर कोर, दोनों बॉल बेयरिंग और पिछले कूलिंग फैन को एकदम सटीक जगह पर थामे रखती है। इसके अगले सिरे पर एक कीवे स्लॉट और स्टील की (Key) लगी होती है जिससे पुली या गियरबॉक्स बिना फिसले कसकर जुड़ते हैं। मोटर के अंदर पैदा हुआ पूरा टॉर्क इसी शाफ्ट से बाहर निकलता है।',
     keySpecLabel: 'Drive Key',
+    keySpecLabelHi: 'ड्राइव की',
     keySpecValue: 'DIN 6885 Parallel Keyway',
+    keySpecValueHi: 'DIN 6885 समानांतर कीवे',
     secondarySpecLabel: 'Retention',
+    secondarySpecLabelHi: 'पकड़',
     secondarySpecValue: 'Ground Journals + Circlips',
+    secondarySpecValueHi: 'ग्राउंड जर्नल + सर्क्लिप',
     physicsPrinciple: 'Torsional Power Transmission',
+    physicsPrincipleHi: 'टॉर्शनल पावर ट्रांसमिशन',
     assembledPos: [0, 0, 0.15],
     explodedPos: [0, 0, 5.45],
     cameraPos: [4.2, 1.7, 9.6],
@@ -197,17 +292,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'front-shield',
     code: 'SYS-07',
     subsystem: 'DRIVE-END SUPPORT',
+    subsystemHi: 'फ्रंट सपोर्ट और बेयरिंग',
     name: 'Front End Shield + Bearing',
+    nameHi: 'फ्रंट एंड शील्ड + बॉल बेयरिंग',
     material: 'Cast Iron & 52100 Bearing Steel',
+    materialHi: 'कास्ट आयरन और 52100 बेयरिंग स्टील',
     role: 'Drive-end locating bell housing and deep-groove ball bearing.',
+    roleHi: 'आगे का बेल हाउसिंग कवर और बॉल बेयरिंग जो शाफ्ट के भार को बिना घर्षण सहारा देता है।',
     intuition: 'Centers the rotor to sub-millimeter precision so magnetic pull stays balanced all around.',
+    intuitionHi: 'यह रोटर को बिल्कुल बीच में रखती है ताकि चारों ओर एयर-गैप बराबर रहे और कंपन न हो।',
     narration:
       'Bolted flush to the front spigot of the frame, the drive-end shield holds the spinning rotor strictly concentric inside the stator bore. Seated inside its machined hub is a ten-ball deep-groove bearing fitted with a brass grease nipple to shoulder heavy belt and coupling loads. Even a tiny wobble here would unbalance magnetic attraction and wear the rotor against the stator.',
+    narrationHi:
+      'फ्रेम के अगले हिस्से पर बोल्ट से कसा यह फ्रंट एंड शील्ड घूमते हुए रोटर को स्टेटर के बिल्कुल केंद्र में रखता है। इसके हब के भीतर दस स्टील बॉल्स वाला डीप-ग्रूव बेयरिंग और ग्रीस निप्पल लगा होता है जो भारी बेल्ट व कपलिंग लोड को कम घर्षण के साथ संभालता है। ज़रा सा असंतुलन भी मोटर में कंपन पैदा कर सकता है।',
     keySpecLabel: 'Bearing',
+    keySpecLabelHi: 'बेयरिंग',
     keySpecValue: 'Locating DE • 10-Ball',
+    keySpecValueHi: 'लोकेटिंग DE • 10-बॉल',
     secondarySpecLabel: 'Lubrication',
+    secondarySpecLabelHi: 'लुब्रिकेशन',
     secondarySpecValue: 'Brass Grease Zerk',
+    secondarySpecValueHi: 'ब्रास ग्रीस निप्पल',
     physicsPrinciple: 'Concentric Air-Gap Alignment',
+    physicsPrincipleHi: 'समान एयर-गैप और कम घर्षण',
     assembledPos: [0, 0, 1.48],
     explodedPos: [0, 0, 6.7],
     cameraPos: [3.8, 1.65, 10.6],
@@ -223,17 +330,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'rear-shield',
     code: 'SYS-08',
     subsystem: 'NON-DRIVE SUPPORT',
+    subsystemHi: 'रियर सपोर्ट और बेयरिंग',
     name: 'Rear End Shield + Bearing',
+    nameHi: 'रियर एंड शील्ड + फ्लोटिंग बेयरिंग',
     material: 'Cast Iron & 52100 Bearing Steel',
+    materialHi: 'कास्ट आयरन और 52100 बेयरिंग स्टील',
     role: 'Non-drive-end bell housing and floating bearing allowing thermal shaft expansion.',
+    roleHi: 'पिछला कवर और फ्लोटिंग बेयरिंग जो गर्म होने पर शाफ्ट के हल्के फैलाव को संभालता है।',
     intuition: 'Lets the steel shaft grow microscopically as it heats up without pinching the bearings.',
+    intuitionHi: 'मोटर चलने पर जब शाफ्ट गर्म होकर हल्का फैलता है, तो यह फ्लोटिंग बेयरिंग उसे जाम होने से बचाता है।',
     narration:
       'Closing the opposite end of the motor, the rear end shield seals out dust and moisture while cradling the shaft in a matching deep-groove bearing. Because a steel shaft grows longer as it warms under continuous industrial load, this rear bearing is engineered to float slightly in its housing. That freedom prevents crushing axial thrust while keeping both ends sealed tight.',
+    narrationHi:
+      'मोटर के पिछले सिरे को बंद करने वाला यह रियर एंड शील्ड धूल और नमी को अंदर जाने से रोकता है और शाफ्ट को दूसरे बॉल बेयरिंग पर सहारा देता है। लगातार भारी लोड पर चलने से स्टील शाफ्ट गर्म होकर थोड़ी लंबी होती है, इसलिए यह पिछला बेयरिंग हल्का फ्लोट कर सकता है ताकि बेयरिंग जाम न हों।',
     keySpecLabel: 'Bearing',
+    keySpecLabelHi: 'बेयरिंग',
     keySpecValue: 'Floating NDE • 10-Ball',
+    keySpecValueHi: 'फ्लोटिंग NDE • 10-बॉल',
     secondarySpecLabel: 'Fastening',
+    secondarySpecLabelHi: 'फिक्सिंग',
     secondarySpecValue: '6-Bolt Spigot Flange',
+    secondarySpecValueHi: '6-बोल्ट स्पिगॉट फ्लैंज',
     physicsPrinciple: 'Thermal Axial Float Allowance',
+    physicsPrincipleHi: 'तापीय फैलाव सहनशीलता',
     assembledPos: [0, 0, -1.48],
     explodedPos: [0, 0, -3.55],
     cameraPos: [3.8, 1.65, 0.2],
@@ -249,17 +368,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'cooling-fan',
     code: 'SYS-09',
     subsystem: 'ACTIVE COOLING',
+    subsystemHi: 'सक्रिय शीतलन',
     name: 'Cooling Fan',
+    nameHi: 'कूलिंग फैन (इम्पेलर)',
     material: 'Glass-Filled Polyamide & Steel Hub',
+    materialHi: 'ग्लास-फिल्ड पॉलीमाइड और स्टील हब',
     role: 'Shaft-mounted radial impeller driving high-velocity cooling air across the frame.',
+    roleHi: 'शाफ्ट से जुड़ा रेडियल पंखा जो फ्रेम के फिन्स पर तेज़ ठंडी हवा फेंकता है।',
     intuition: 'Acts like a shaft-driven wind tunnel that cools equally well in forward or reverse rotation.',
+    intuitionHi: 'यह शाफ्ट से चलने वाली विंड-टनल जैसा है जो मोटर के दोनों दिशाओं में घूमने पर भी बराबर ठंडक देता है।',
     narration:
       'Pressed onto the rear shaft stub outside the bearing sits the nine-blade radial cooling impeller, spinning locked to rotor speed. Its curved blades draw cool room air through the rear grille and fling it outward against the inside of the shroud. Because the rotor runs almost at synchronous speed under normal loads, cooling airflow stays strong whenever torque is being delivered.',
+    narrationHi:
+      'पिछले बेयरिंग के बाहर शाफ्ट पर जुड़ा यह नौ-ब्लेड वाला रेडियल कूलिंग फैन रोटर की पूरी रफ्तार से घूमता है। इसके घुमावदार ब्लेड पीछे की जाली से ठंडी हवा खींचते हैं और बाहर की ओर फ्रेम के ऊपर फेंकते हैं। मोटर सीधी घूमे या उल्टी, यह बाई-डायरेक्शनल पंखा हर समय मोटर को ठंडा रखता है।',
     keySpecLabel: 'Impeller',
+    keySpecLabelHi: 'इम्पेलर',
     keySpecValue: '9 Swept Radial Blades',
+    keySpecValueHi: '9 रेडियल ब्लेड्स',
     secondarySpecLabel: 'Drive',
+    secondarySpecLabelHi: 'ड्राइव',
     secondarySpecValue: 'Shaft-Locked (Nr RPM)',
+    secondarySpecValueHi: 'शाफ्ट-लॉक्ड (Nr RPM)',
     physicsPrinciple: 'Centrifugal Forced-Air Cooling',
+    physicsPrincipleHi: 'सेंट्रीफ्यूगल फोर्स्ड एयर कूलिंग',
     assembledPos: [0, 0, -1.9],
     explodedPos: [0, 0, -4.85],
     cameraPos: [3.7, 1.55, -1.2],
@@ -275,17 +406,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'fan-cover',
     code: 'SYS-10',
     subsystem: 'AIRFLOW SHROUD',
+    subsystemHi: 'एयरफ्लो कवर',
     name: 'Fan Cover',
+    nameHi: 'फैन कवर (सुरक्षा जाली)',
     material: 'Pressed Carbon Steel (IP20)',
+    materialHi: 'प्रेस्ड कार्बन स्टील (IP20)',
     role: 'Protective intake cowl that guards the impeller and directs air over the stator fins.',
+    roleHi: 'सुरक्षा कवर जो घूमते पंखे से बचाव करता है और हवा को फ्रेम फिन्स पर मोड़ता है।',
     intuition: 'Redirects radial fan blast into an axial airstream hugging every cooling fin.',
+    intuitionHi: 'यह पंखे से निकलती हवा को मोड़कर सीधा मोटर की कूलिंग फिन्स के ऊपर से गुज़ारता है।',
     narration:
       'Wrapping over the rear end is the deep-drawn steel fan cover, secured by four bolted mounting ears. Its concentric intake grille shields operators from the spinning impeller while allowing unrestricted air entry. Once air leaves the fan tips, the curved cowl turns the flow forward so it sweeps briskly down every fin channel of the stator frame.',
+    narrationHi:
+      'पिछले सिरे को ढकने वाला यह मज़बूत स्टील फैन कवर चार बोल्ट से कसा होता है। इसकी जालीदार बनावट ऑपरेटर के हाथों को घूमते पंखे से बचाती है और अंदर भरपूर ताज़ी हवा जाने देती है। पंखे से निकली हवा इस गोल कवर से टकराकर आगे की ओर मुड़ती है और पूरे स्टेटर फ्रेम को ठंडा करती है।',
     keySpecLabel: 'Grille',
     keySpecValue: '20-Spoke Guard • 28 Vents',
+    keySpecLabelHi: 'जाली',
+    keySpecValueHi: '20-स्पोक गार्ड • 28 वेंट्स',
     secondarySpecLabel: 'Mounting',
+    secondarySpecLabelHi: 'माउंटिंग',
     secondarySpecValue: '4-Bolt Flange Ears',
+    secondarySpecValueHi: '4-बोल्ट फ्लैंज',
     physicsPrinciple: 'Axial Airflow Channeling',
+    physicsPrincipleHi: 'अक्षीय वायु प्रवाह मार्गदर्शन',
     assembledPos: [0, 0, -2.25],
     explodedPos: [0, 0, -6.2],
     cameraPos: [3.8, 1.65, -2.4],
@@ -301,17 +444,29 @@ export const MOTOR_PARTS: MotorPartData[] = [
     id: 'terminal-box',
     code: 'SYS-11',
     subsystem: 'POWER INTERFACE',
+    subsystemHi: 'पावर कनेक्शन बॉक्स',
     name: 'Terminal Box',
+    nameHi: 'टर्मिनल बॉक्स (U1/V1/W1)',
     material: 'Cast Iron, Brass Studs & Copper Links',
+    materialHi: 'कास्ट आयरन, ब्रास स्टड्स और कॉपर लिंक्स',
     role: 'Sealed top junction enclosure housing U1/V1/W1 and W2/U2/V2 mains terminals.',
+    roleHi: 'ऊपरी सीलबंद जंक्शन बॉक्स जिसमें 3-फेज़ सप्लाई जोड़ने के लिए U1, V1, W1 टर्मिनल होते हैं।',
     intuition: 'Moving three copper bridge links configures the same motor for Star or Delta voltage.',
+    intuitionHi: 'सिर्फ तीन तांबे की पत्तियों की स्थिति बदलकर इसी मोटर को स्टार (Y) या डेल्टा (Δ) में जोड़ा जा सकता है।',
     narration:
       'Mounted atop the stator pedestal, the sealed terminal box brings all six stator coil leads up to solid brass U-one, V-one, W-one and W-two, U-two, V-two studs. Placing the three copper links vertically as shown wires the motor in four-hundred-volt Delta for full power, whereas bridging the top row horizontally selects six-hundred-ninety-volt Star. It is the electrical handshake between your three-phase supply and the copper coils below.',
+    narrationHi:
+      'मोटर के ऊपर लगा यह सीलबंद टर्मिनल बॉक्स अंदर की कॉइल के छह सिरों को बाहर U1, V1, W1 और W2, U2, V2 पीतल के स्टड्स तक लाता है। तांबे की पत्तियों को सीधा रखने पर यह 400 वोल्ट डेल्टा में चलता है, जबकि ऊपर की कतार में जोड़ने पर स्टार कनेक्शन बन जाता है। यही तीन-फेज़ बिजली सप्लाई और मोटर के बीच मुख्य जोड़ है।',
     keySpecLabel: 'Terminals',
+    keySpecLabelHi: 'टर्मिनल',
     keySpecValue: 'IEC 6-Stud Matrix',
+    keySpecValueHi: 'IEC 6-स्टड मैट्रिक्स',
     secondarySpecLabel: 'Wiring',
+    secondarySpecLabelHi: 'वायरिंग',
     secondarySpecValue: '400V Δ / 690V Y Links',
+    secondarySpecValueHi: '400V Δ / 690V Y लिंक्स',
     physicsPrinciple: 'Three-Phase Line-to-Phase Coupling',
+    physicsPrincipleHi: 'तीन-फेज़ सप्लाई कपलिंग',
     assembledPos: [0, 1.56, 0],
     explodedPos: [0, 2.85, -2.0],
     cameraPos: [3.4, 4.3, 1.4],
@@ -325,6 +480,8 @@ export const MOTOR_PARTS: MotorPartData[] = [
   },
 ];
 
-export const PARTS_BY_ID = Object.fromEntries(
+export const AC_PARTS_BY_ID = Object.fromEntries(
   MOTOR_PARTS.map((part) => [part.id, part])
 ) as Record<string, MotorPartData>;
+
+export const PARTS_BY_ID = AC_PARTS_BY_ID;

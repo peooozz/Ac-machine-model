@@ -1,14 +1,20 @@
-# 3-Phase Squirrel-Cage Induction Motor — Interactive 3D Explainer
+# AC & DC Electric Machines — Interactive 3D Explainer
 
-A cinematic, procedural Three.js + React 18 interactive 3D explainer of a **15 kW, 4-pole, 400V Δ / 690V Y IE3-160M squirrel-cage AC induction motor** built with zero external 3D model files.
+A cinematic, procedural Three.js + React 18 interactive 3D studio for exploring **3-Phase AC Squirrel-Cage Induction Motors** and **Shunt-Wound Brushed DC Commutator Motors**, complete with **English & हिन्दी (Hindi)** UI and voice narration.
 
-## Features
-- **11 Procedural CAD Subassemblies:** Sand-cast ribbed stator frame (21 axial fins, laser-etched nameplate), 52-sheet M400-50A laminated stator core (36 slots), 3-phase U/V/W copper windings with Nomex slot cuffs, 44-sheet skewed rotor core (28 slots, 12.86° skew), die-cast aluminium squirrel cage, stepped 42CrMo4 shaft with DIN 6885 keyway, front locating & rear floating ball bearings, 9-blade radial impeller, perforated steel fan cowl, and IEC 6-stud terminal box.
-- **Sequential Exploded Disassembly:** Staged mechanical disassembly from 0% to 100% (`Explode` scrub slider) with floating part badges and smooth camera framing.
-- **Live Electromagnetic Simulation (`Working` Mode):** Synchronized 3-phase 120° oscilloscope, rotating $P$-pole air-gap flux field, slip-driven rotor speed ($N_s = 120f/P$, $N_r = N_s(1-s)$), induced squirrel-cage bar currents, selectable frequency (`50/60 Hz`) & poles (`2P–8P`), and interactive **Forward/Reverse phase-sequence swap**.
-- **Interactive Cutaway:** Real-time cross-section slice depth slider (`Slice`) exposing internal laminations, coils, and spinning squirrel-cage rotor.
-- **Voice Narration & Guided Tour:** Hybrid ElevenLabs (`eleven_flash_v2_5` with character timestamps) + Web Speech API provider featuring British, US, and **Indian English (`en-IN`)** voices with synced word highlighting.
-- **Dark & Transparent Light Glass Themes:** Switch seamlessly between Obsidian Titanium Studio and Daylight Frosted Glass.
+## Machines & Features
+### 1. 3-Phase AC Induction Motor (`IE3-160M • 15.0 kW`)
+- **11 Procedural CAD Subassemblies:** Ribbed sand-cast stator frame (21 cooling fins, riveted nameplate), 52-sheet M400-50A laminated stator core (36 slots), 3-phase U/V/W copper coils with Nomex cuffs, 44-sheet skewed rotor core (28 slots, 12.86° skew), die-cast aluminium squirrel cage, 42CrMo4 stepped shaft with DIN 6885 keyway, front locating & rear floating ball bearings, 9-blade radial cooling impeller, perforated fan cowl, and IEC 6-stud terminal box.
+- **Working Mode:** 3-phase 120° oscilloscope, rotating $P$-pole air-gap flux field, slip-driven rotor speed ($N_s = 120f/P$, $N_r = N_s(1-s)$), induced bar currents, `50/60 Hz` & `2P–8P` selectors, and **Forward/Reverse phase-sequence reversal**.
+
+### 2. Shunt-Wound Brushed DC Commutator Motor (`IEC 160 • 12.0 kW`)
+- **11 Procedural CAD Subassemblies:** Rolled-steel magnetic return yoke, 4 main salient poles + 4 neutral-axis interpoles, shunt field + series interpole coils, 46-sheet 24-slot laminated armature core, 24 lap-wound copper coils, 24-segment mica-insulated copper commutator + risers, 4 spring-loaded carbon brushes on a brass rocker ring, stepped armature shaft, front & ventilated rear shields + bearings, and `A1/A2` + `F1/F2` DC terminal box.
+- **Working Mode:** Stationary 4-pole field flux, commutated armature coil current reversal across brush neutral planes, live $E_b = V_a - I_a R_a$ & speed oscilloscope, $V_a$ / $I_f$ (field weakening) / $I_a$ sliders, and **Armature Polarity Reversal**.
+
+### Platform Features
+- **Home Showcase + Bilingual (`EN | हिं`) Experience:** All specs, UI labels, captions, and voice narrations support both English and Hindi (Devanagari).
+- **Voice Narration:** Hybrid ElevenLabs (`eleven_flash_v2_5` multilingual with exact character timestamps) + Web Speech API fallback (`en-IN` and `hi-IN`).
+- **Dark & Transparent Light Glass Themes:** Obsidian Titanium Studio & Daylight Frosted Glass.
 
 ## Local Development
 ```bash
@@ -18,10 +24,6 @@ npm run dev
 ```
 
 ## Deploying to Vercel
-1. Push your repository to GitHub.
-2. In the **Vercel Dashboard**, click **Add New → Project** and import your GitHub repository (`peooozz/Ac-machine-model`).
-3. Leave the detected **Vite** preset (`Build Command`: `npm run build`, `Output Directory`: `dist`).
-4. Open **Environment Variables** before clicking Deploy and add:
-   - **Name:** `VITE_ELEVENLABS_API_KEY`
-   - **Value:** your ElevenLabs API key (`sk_...`)
-5. Click **Deploy**. *(Note: If you add or rotate `VITE_ELEVENLABS_API_KEY` after an initial deploy, trigger **Redeploy** so Vite embeds the updated environment variable into the bundle.)*
+1. Import `peooozz/Ac-machine-model` in the **Vercel Dashboard** (**Add New → Project**).
+2. Keep the **Vite** preset (`Build Command`: `npm run build`, `Output Directory`: `dist`).
+3. Add Environment Variable `VITE_ELEVENLABS_API_KEY` = your ElevenLabs key (`sk_...`), then click **Deploy** (redeploy if you add or rotate the key later).

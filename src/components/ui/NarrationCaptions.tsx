@@ -10,7 +10,9 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { MOTOR_PARTS, PARTS_BY_ID } from '../../data/parts';
+import { UI_TEXT } from '../../data/i18n';
+import { getMachineParts, getPartById } from '../../data/machineRegistry';
+import { getLocalizedPart } from '../../data/parts';
 import { NarrationVoice, tokenizeWords } from '../../hooks/narration/types';
 import { useMotorStore } from '../../store/useMotorStore';
 
@@ -29,6 +31,8 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
   onSkipNext,
   onSkipPrev,
 }) => {
+  const machineType = useMotorStore((s) => s.machineType);
+  const language = useMotorStore((s) => s.language);
   const selectedPartId = useMotorStore((s) => s.selectedPartId);
   const tourActive = useMotorStore((s) => s.tourActive);
   const narrationPlaying = useMotorStore((s) => s.narrationPlaying);
@@ -43,17 +47,21 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
   const setSelectedVoiceURI = useMotorStore((s) => s.setSelectedVoiceURI);
   const selectPart = useMotorStore((s) => s.selectPart);
 
-  const part = selectedPartId ? PARTS_BY_ID[selectedPartId] : null;
+  const t = UI_TEXT[language];
+  const parts = getMachineParts(machineType);
+  const part = getPartById(selectedPartId);
+  const loc = part ? getLocalizedPart(part, language) : null;
+
   const words = useMemo(
-    () => (part ? tokenizeWords(part.narration) : []),
-    [part]
+    () => (loc ? tokenizeWords(loc.narration) : []),
+    [loc]
   );
 
   return (
     <AnimatePresence>
-      {part && (
+      {part && loc && (
         <motion.div
-          key={part.id}
+          key={`${part.id}-${language}`}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 18 }}
@@ -69,11 +77,11 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 />
                 <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#9f6729] dark:text-[#e5be8e]">
                   {tourActive
-                    ? `Guided Tour • ${part.order} / ${MOTOR_PARTS.length}`
-                    : `Part ${part.order} of ${MOTOR_PARTS.length}`}
+                    ? `${t.tourLabel} • ${part.order} / ${parts.length}`
+                    : `${t.partLabel} ${part.order} ${t.ofLabel} ${parts.length}`}
                 </span>
                 <span className="text-xs font-medium text-slate-900 dark:text-white">
-                  — {part.name}
+                  — {loc.name}
                 </span>
               </div>
 
@@ -81,7 +89,7 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={onSkipPrev}
-                  title="Previous Part"
+                  title={t.prev}
                   className="rounded-lg p-1.5 text-slate-600 transition hover:bg-black/[0.06] hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <SkipBack className="h-3.5 w-3.5" />
@@ -89,9 +97,6 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={onTogglePlayPause}
-                  title={
-                    narrationPlaying && !narrationPaused ? 'Pause' : 'Play'
-                  }
                   className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#9f6729] text-white transition hover:bg-[#b57a37] dark:bg-[#d9ab73] dark:text-[#090a0d] dark:hover:bg-[#e5be8e]"
                 >
                   {narrationPlaying && !narrationPaused ? (
@@ -103,7 +108,7 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={onSkipNext}
-                  title="Next Part"
+                  title={t.next}
                   className="rounded-lg p-1.5 text-slate-600 transition hover:bg-black/[0.06] hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
@@ -111,7 +116,7 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={onReplay}
-                  title="Replay Narration"
+                  title={t.explain}
                   className="rounded-lg p-1.5 text-slate-600 transition hover:bg-black/[0.06] hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <RotateCw className="h-3.5 w-3.5" />
@@ -148,7 +153,6 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={() => setNarrationMuted(!narrationMuted)}
-                  title={narrationMuted ? 'Unmute' : 'Mute'}
                   className="rounded-lg p-1.5 text-slate-600 transition hover:bg-black/[0.06] hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   {narrationMuted ? (
@@ -161,7 +165,6 @@ export const NarrationCaptions: React.FC<NarrationCaptionsProps> = ({
                 <button
                   type="button"
                   onClick={() => selectPart(null)}
-                  title="Close Caption"
                   className="rounded-lg p-1.5 text-slate-500 transition hover:bg-black/[0.06] hover:text-slate-950 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
